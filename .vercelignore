@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+netlify
+netlify.toml
+server/index.mjs
+server/data
+tsconfig.tsbuildinfo
+src/components/HyperLabSection.tsx
+src/components/QuantumProSuite.tsx
+src/components/Launch2027Hub.tsx
+src/components/GlobalProTools.tsx

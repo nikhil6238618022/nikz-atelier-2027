@@ -1,0 +1,19 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local environment & runtime data
+.env
+.env.*
+server/data/atelier-store.json
+
+# Deployment caches
+.vercel/
+.netlify/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
