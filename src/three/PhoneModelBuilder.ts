@@ -738,25 +738,19 @@ function buildIPhoneDuo(
   const rightChassis = new THREE.Mesh(createRoundedPlateGeometry(halfW, h, halfD, r, 0.015), frameMat);
   rightBody.add(rightChassis);
 
+  // Render continuous dual-panel OLED texture for foldable inner display so hinge never splits lockscreen digits
   const useRealPhoto = Boolean(phone.hasRealStudioPhotos);
-  const innerTex = useRealPhoto
-    ? getStudioPhotoTexture(`/renders/${phone.id}-front.jpg`)
-    : getPhoneScreenTexture(phone, 'inner-duo');
+  const innerTex = getPhoneScreenTexture(phone, 'inner-duo');
   const createHalfScreenMat = (uOffset: number) => {
     const texClone = innerTex.clone();
-    if (useRealPhoto) {
-      texClone.repeat.set(0.45, 0.94);
-      texClone.offset.set(uOffset === 0 ? 0.025 : 0.525, 0.03);
-    } else {
-      texClone.repeat.set(0.5, 1);
-      texClone.offset.set(uOffset, 0);
-    }
+    texClone.repeat.set(0.5, 1);
+    texClone.offset.set(uOffset, 0);
     texClone.needsUpdate = true;
     return new THREE.MeshPhysicalMaterial({
       map: texClone,
       emissiveMap: texClone,
       emissive: new THREE.Color(0xffffff),
-      emissiveIntensity: useRealPhoto ? 0.65 : 0.48,
+      emissiveIntensity: 0.52,
       roughness: 0.03,
       metalness: 0.0,
       clearcoat: 1.0,

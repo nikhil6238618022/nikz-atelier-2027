@@ -32,23 +32,29 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       return (
         <span className="inline-flex items-center gap-1.5">
           <svg
-            viewBox="0 0 116 24"
-            fill="currentColor"
+            viewBox="0 0 36 24"
+            fill="none"
             className={className}
-            aria-label="Samsung logo"
+            aria-label="Samsung emblem"
           >
-            <text
-              x="0"
-              y="18"
-              fontFamily="Inter, Arial, sans-serif"
-              fontWeight="800"
-              fontSize="17"
-              letterSpacing="1.8"
-            >
-              SAMSUNG
-            </text>
+            <ellipse
+              cx="18"
+              cy="12"
+              rx="15.5"
+              ry="9.5"
+              transform="rotate(-10 18 12)"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <path
+              d="M11 14.5C11 15.8 12.6 16.5 14.5 16.5C16.5 16.5 17.8 15.6 17.8 14.2C17.8 11.4 11.4 12.4 11.4 9.7C11.4 8.4 12.7 7.5 14.5 7.5C16.2 7.5 17.4 8.2 17.6 9.3M20.2 16.3V7.7L23 13.4L25.8 7.7V16.3"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
-          {showText && <span className="sr-only">Samsung</span>}
+          {showText && <span className="font-display font-semibold tracking-wider">Samsung</span>}
         </span>
       );
 
@@ -88,23 +94,21 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       return (
         <span className="inline-flex items-center gap-1.5">
           <svg
-            viewBox="0 0 72 24"
-            fill="currentColor"
+            viewBox="0 0 28 24"
+            fill="none"
             className={className}
-            aria-label="Vivo logo"
+            aria-label="Vivo emblem"
           >
-            <text
-              x="0"
-              y="18"
-              fontFamily="Space Grotesk, Inter, sans-serif"
-              fontWeight="700"
-              fontSize="21"
-              letterSpacing="1.5"
-            >
-              vivo
-            </text>
+            <path
+              d="M3.5 5.5L12.6 19.2C13.3 20.2 14.7 20.2 15.4 19.2L24.5 5.5"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="14" cy="7.5" r="2.2" fill="#818CF8" />
           </svg>
-          {showText && <span className="sr-only">Vivo</span>}
+          {showText && <span className="font-display font-semibold tracking-wide">Vivo</span>}
         </span>
       );
 

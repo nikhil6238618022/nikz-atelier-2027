@@ -75,6 +75,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
   const [wireframe, setWireframe] = useState(false);
   const [viewMode, setViewMode] = useState<'3d' | 'photo'>('3d');
   const [customPhotoFrames, setCustomPhotoFrames] = useState<Record<string, string[]>>({});
+  const [generatedPhotoFrames, setGeneratedPhotoFrames] = useState<Record<string, string[]>>({});
   const [customGlbUrls, setCustomGlbUrls] = useState<Record<string, string>>({});
   const dragStartXRef = useRef<number | null>(null);
   const glbInputRef = useRef<HTMLInputElement>(null);
@@ -96,12 +97,8 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     setExplodeT(0);
     setFoldT(primaryPhone.foldableType === 'slab' ? 1 : 0.88);
     setShowStudioSheet(false);
-    setTurntableDeg(25);
-    const hasCustomPhotos = Boolean(customPhotoFrames[primaryPhone.id]?.length);
-    if (!primaryPhone.hasRealStudioPhotos && !hasCustomPhotos) {
-      setViewMode('3d');
-    }
-  }, [selectedPhoneId, primaryPhone.foldableType, primaryPhone.hasRealStudioPhotos, customPhotoFrames]);
+    setTurntableDeg(0);
+  }, [selectedPhoneId, primaryPhone.foldableType]);
 
   useEffect(() => {
     setCompareFinishIndex(0);
@@ -181,7 +178,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
     controls.minDistance = 2.8;
-    controls.maxDistance = 10.5;
+    controls.maxDistance = 14.5;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 1.75;
     controlsRef.current = controls;
@@ -214,17 +211,22 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     };
     animate();
 
+    let resizeRaf = 0;
     const handleResize = () => {
-      if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
     };
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
     window.addEventListener('resize', handleResize);
 
     return () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       cancelAnimationFrame(rafId);
       io.disconnect();
       ro.disconnect();
@@ -261,11 +263,14 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
       secondaryRigRef.current = null;
     }
 
+    const hasFoldable =
+      primaryPhone.foldableType !== 'slab' || (dualMode && comparePhone.foldableType !== 'slab');
     const customGlbUrl = customGlbUrls[primaryPhone.id];
     const primaryRig = buildFlagshipPhoneModel(primaryPhone, finishIndex);
     primaryRigRef.current = primaryRig;
     if (dualMode) {
-      primaryRig.root.position.set(-1.55, 0, 0);
+      primaryRig.root.position.set(hasFoldable ? -1.62 : -1.48, 0, 0);
+      if (hasFoldable) primaryRig.root.scale.setScalar(0.76);
     }
     phonesGroup.add(primaryRig.root);
 
@@ -314,10 +319,17 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     let secondaryRig: BuiltPhoneRig | null = null;
     if (dualMode) {
       secondaryRig = buildFlagshipPhoneModel(comparePhone, compareFinishIndex);
-      secondaryRig.root.position.set(1.55, 0, 0);
+      secondaryRig.root.position.set(hasFoldable ? 1.62 : 1.48, 0, 0);
+      if (hasFoldable) secondaryRig.root.scale.setScalar(0.76);
       secondaryRigRef.current = secondaryRig;
       phonesGroup.add(secondaryRig.root);
-      camera.position.z = Math.max(camera.position.z, 7.2);
+      camera.position.set(0, 0.25, hasFoldable ? 10.6 : 8.4);
+      controlsRef.current?.target.set(0, 0, 0);
+      controlsRef.current?.update();
+    } else if (camera.position.z > 7.4) {
+      camera.position.set(2.1, 0.35, 6.8);
+      controlsRef.current?.target.set(0, 0, 0);
+      controlsRef.current?.update();
     }
 
     primaryRig.setExplode(explodeT);
@@ -381,14 +393,60 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     ctrl.update();
   };
 
-  // Smooth auto-spin support inside Real Picture 360° when Auto-360° is active
+  // Smooth auto-spin inside Real Picture 360° steps cleanly through the 4 studio angles (no edge-on slivers!)
   useEffect(() => {
     if (viewMode !== 'photo' || !autoRotate || showStudioSheet) return;
+    const angles = [0, 45, 180, 225];
     const id = window.setInterval(() => {
-      setTurntableDeg((d) => (d + 1) % 360);
-    }, 32);
+      setTurntableDeg((d) => {
+        const idx = angles.findIndex((a) => Math.abs(a - d) < 20);
+        return angles[(idx + 1) % angles.length];
+      });
+    }, 2200);
     return () => window.clearInterval(id);
   }, [viewMode, autoRotate, showStudioSheet]);
+
+  const ensureGenerated4Angles = () => {
+    const cacheKey = `${primaryPhone.id}::${finishIndex}`;
+    if (primaryPhone.hasRealStudioPhotos || customPhotoFrames[primaryPhone.id]?.length || generatedPhotoFrames[cacheKey]?.length) {
+      return;
+    }
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const cam = cameraRef.current;
+    const ctrl = controlsRef.current;
+    if (!renderer || !scene || !cam || !ctrl) return;
+
+    const prevPos = cam.position.clone();
+    const prevTarget = ctrl.target.clone();
+    const prevAuto = ctrl.autoRotate;
+    const prevY = primaryRigRef.current?.root.position.y ?? 0;
+    if (primaryRigRef.current) primaryRigRef.current.root.position.y = 0;
+
+    ctrl.autoRotate = false;
+    const captureAt = (x: number, y: number, z: number) => {
+      cam.position.set(x, y, z);
+      ctrl.target.set(0, 0, 0);
+      ctrl.update();
+      renderer.render(scene, cam);
+      return renderer.domElement.toDataURL('image/jpeg', 0.92);
+    };
+
+    const captures = [
+      captureAt(0, 0.05, 6.2),
+      captureAt(4.1, 0.3, 4.6),
+      captureAt(0, 0.08, -6.2),
+      captureAt(-4.1, 0.3, -4.6),
+    ];
+
+    if (primaryRigRef.current) primaryRigRef.current.root.position.y = prevY;
+    cam.position.copy(prevPos);
+    ctrl.target.copy(prevTarget);
+    ctrl.autoRotate = prevAuto;
+    ctrl.update();
+    renderer.render(scene, cam);
+    setGeneratedPhotoFrames((prev) => ({ ...prev, [cacheKey]: captures }));
+  };
 
   const jumpCameraPreset = (preset: CameraAnglePreset) => {
     const cam = cameraRef.current;
@@ -396,7 +454,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     if (!cam || !ctrl) return;
     setAutoRotate(false);
 
-    const dist = dualMode ? 7.6 : 6.45;
+    const dist = dualMode ? (isFoldableActive ? 10.6 : 8.4) : 6.45;
     if (preset === 'hero') cam.position.set(2.3, 0.45, dist);
     if (preset === 'front') cam.position.set(0, 0, dist);
     if (preset === 'rear') cam.position.set(0, 0.08, -dist);
@@ -439,11 +497,11 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(primaryPhone.hasRealStudioPhotos || Boolean(customPhotoFrames[primaryPhone.id]?.length)) && !dualMode && (
-            <div className="studio-pill flex rounded-xl p-1">
+          {!dualMode && (
+            <div className="studio-pill flex shrink-0 rounded-xl p-1">
               <button
                 onClick={() => setViewMode('3d')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   viewMode === '3d'
                     ? 'bg-amber-400 text-zinc-950'
                     : 'text-zinc-300 hover:text-white'
@@ -452,8 +510,11 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                 360° 3D Studio
               </button>
               <button
-                onClick={() => setViewMode('photo')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                onClick={() => {
+                  ensureGenerated4Angles();
+                  setViewMode('photo');
+                }}
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   viewMode === 'photo'
                     ? 'bg-amber-400 text-zinc-950'
                     : 'text-zinc-300 hover:text-white'
@@ -513,7 +574,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
           </button>
           <button
             onClick={() => onToggleDualMode(false)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition ${
               !dualMode
                 ? 'bg-white text-zinc-950'
                 : 'studio-pill text-zinc-300 hover:text-white'
@@ -527,14 +588,14 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
               setViewMode('3d');
               onToggleDualMode(true);
             }}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition ${
               dualMode
                 ? 'bg-sky-500 text-zinc-950'
                 : 'studio-pill text-zinc-300 hover:text-white'
             }`}
           >
             <Columns2 className="h-4 w-4" />
-            Dual-Phone 360° Comparison
+            Dual Compare
           </button>
         </div>
       </div>
@@ -597,7 +658,8 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.08),transparent_60%)]" />
             {(() => {
               const customFrames = customPhotoFrames[primaryPhone.id];
-              const hasPhotoMode = Boolean((primaryPhone.hasRealStudioPhotos || customFrames?.length) && !dualMode);
+              const generatedFrames = generatedPhotoFrames[`${primaryPhone.id}::${finishIndex}`];
+              const hasPhotoMode = Boolean(!dualMode && (primaryPhone.hasRealStudioPhotos || customFrames?.length || generatedFrames?.length));
               const showPhotoView = viewMode === 'photo' && hasPhotoMode;
               const presetAngles = customFrames?.length
                 ? customFrames.map((src, idx) => ({
@@ -605,6 +667,13 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                     label: `${Math.round((idx / customFrames.length) * 360)}° Frame ${idx + 1}`,
                     src,
                   }))
+                : generatedFrames?.length
+                ? [
+                    { deg: 0, label: '0° Front Studio', src: generatedFrames[0] },
+                    { deg: 45, label: '45° Three-Quarter Front', src: generatedFrames[1] },
+                    { deg: 180, label: '180° Rear Studio', src: generatedFrames[2] },
+                    { deg: 225, label: '225° Three-Quarter Rear', src: generatedFrames[3] },
+                  ]
                 : [
                     { deg: 0, label: '0° Front Studio', src: `/renders/${primaryPhone.id}-front.jpg` },
                     { deg: 45, label: '45° Three-Quarter Front', src: `/renders/${primaryPhone.id}-q4.jpg` },
@@ -612,24 +681,20 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                     { deg: 225, label: '225° Three-Quarter Rear', src: `/renders/${primaryPhone.id}-q3.jpg` },
                   ];
 
-              // Compute smooth continuous interpolation for custom frames; clean 3D flip for 4-angle studio sets
               const normDeg = ((turntableDeg % 360) + 360) % 360;
-              const isExactQ4 = !customFrames?.length && !showStudioSheet && normDeg === 45;
-              const isExactQ3 = !customFrames?.length && !showStudioSheet && normDeg === 225;
-              let primarySrc = presetAngles[0].src;
-              let secondarySrc = presetAngles[0].src;
-              let blendT = 0;
-
-              if (customFrames?.length) {
-                const fIdx = Math.floor((normDeg / 360) * presetAngles.length) % presetAngles.length;
-                primarySrc = presetAngles[fIdx].src;
-                secondarySrc = presetAngles[(fIdx + 1) % presetAngles.length].src;
-                blendT = ((normDeg / 360) * presetAngles.length) % 1;
-              }
+              let nearestAngle = presetAngles[0];
+              let bestDiff = 999;
+              presetAngles.forEach((a) => {
+                const diff = Math.min(Math.abs(a.deg - normDeg), 360 - Math.abs(a.deg - normDeg));
+                if (diff < bestDiff) {
+                  bestDiff = diff;
+                  nearestAngle = a;
+                }
+              });
 
               const activeLabel = showStudioSheet
                 ? '4-Angle Studio Sheet'
-                : `${normDeg}° Studio Turntable`;
+                : nearestAngle.label;
 
               return (
                 <>
@@ -670,68 +735,21 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
 
                       <div
                         className="relative my-4 flex h-[380px] w-full items-center justify-center overflow-hidden"
-                        style={{ perspective: '1600px' }}
                       >
-                        {showStudioSheet ? (
+                        {showStudioSheet && primaryPhone.hasRealStudioPhotos ? (
                           <img
                             src={`/renders/${primaryPhone.id}-sheet.jpg`}
                             alt={`${primaryPhone.modelName} 4-Angle Studio Sheet`}
                             draggable={false}
-                            className="max-h-[380px] w-auto object-contain mix-blend-lighten"
+                            className="max-h-[380px] w-auto object-contain mix-blend-lighten transition-opacity duration-300"
                           />
-                        ) : isExactQ4 || isExactQ3 ? (
-                          <img
-                            src={`/renders/${primaryPhone.id}-${isExactQ4 ? 'q4' : 'q3'}.jpg`}
-                            alt={`${primaryPhone.modelName} studio three-quarter angle`}
-                            draggable={false}
-                            className="max-h-[380px] w-auto object-contain mix-blend-lighten"
-                          />
-                        ) : customFrames?.length ? (
-                          <div className="relative flex h-full w-full items-center justify-center">
-                            <img
-                              src={primarySrc}
-                              alt={`${primaryPhone.modelName} studio view`}
-                              draggable={false}
-                              className="max-h-[380px] w-auto object-contain mix-blend-lighten"
-                              style={{ opacity: 1 - blendT }}
-                            />
-                            {blendT > 0.005 && (
-                              <img
-                                src={secondarySrc}
-                                alt={`${primaryPhone.modelName} studio blend`}
-                                draggable={false}
-                                className="pointer-events-none absolute max-h-[380px] w-auto object-contain mix-blend-lighten"
-                                style={{ opacity: blendT }}
-                              />
-                            )}
-                          </div>
                         ) : (
-                          /* True 3D CSS Physical Front/Back Turntable Flip (0-360° with zero ghosting!) */
-                          <div
-                            className="relative flex h-[380px] w-[220px] items-center justify-center"
-                            style={{
-                              transformStyle: 'preserve-3d',
-                              transform: `rotateY(${normDeg}deg)`,
-                            }}
-                          >
-                            <img
-                              src={`/renders/${primaryPhone.id}-front.jpg`}
-                              alt={`${primaryPhone.modelName} front studio`}
-                              draggable={false}
-                              className="absolute max-h-[380px] w-auto object-contain mix-blend-lighten"
-                              style={{ backfaceVisibility: 'hidden', transform: 'translateZ(6px)' }}
-                            />
-                            <img
-                              src={`/renders/${primaryPhone.id}-rear.jpg`}
-                              alt={`${primaryPhone.modelName} rear studio`}
-                              draggable={false}
-                              className="absolute max-h-[380px] w-auto object-contain mix-blend-lighten"
-                              style={{
-                                backfaceVisibility: 'hidden',
-                                transform: 'rotateY(180deg) translateZ(6px)',
-                              }}
-                            />
-                          </div>
+                          <img
+                            src={nearestAngle.src}
+                            alt={`${primaryPhone.modelName} — ${nearestAngle.label}`}
+                            draggable={false}
+                            className="max-h-[380px] w-auto rounded-2xl object-contain mix-blend-lighten transition-all duration-300"
+                          />
                         )}
                       </div>
 
@@ -758,7 +776,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                                 </button>
                               );
                             })}
-                            {!customFrames?.length && (
+                            {!customFrames?.length && primaryPhone.hasRealStudioPhotos && (
                               <button
                                 onClick={() => {
                                   setAutoRotate(false);
@@ -810,7 +828,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             ) : null}
           </div>
 
-          <div className="grid gap-4 border-t border-white/10 bg-black/40 px-5 py-3.5 sm:grid-cols-3">
+          <div className="grid select-none gap-4 border-t border-white/10 bg-black/40 px-5 py-3.5 sm:grid-cols-3">
             <div>
               <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
                 <span className="flex items-center gap-1.5">
@@ -852,9 +870,11 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
               <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
                 <span className="flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5 text-sky-400" />
-                  {isFoldableActive ? 'HINGE UNFOLD ANGLE (DUO / RAZR)' : 'HINGE ANGLE (SELECT DUO OR RAZR)'}
+                  {isFoldableActive ? 'HINGE UNFOLD ANGLE (DUO / RAZR)' : 'HINGE ANGLE (FIXED SLAB)'}
                 </span>
-                <span className="text-sky-300">{Math.round(foldT * 180)}°</span>
+                <span className={isFoldableActive ? 'text-sky-300' : 'text-zinc-500'}>
+                  {isFoldableActive ? `${Math.round(foldT * 180)}°` : 'FIXED'}
+                </span>
               </div>
               <input
                 type="range"
@@ -1007,9 +1027,9 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-zinc-500">
-            <span>Best For: {primaryPhone.bestForCustomer}</span>
-            <span className="font-mono">{primaryPhone.source}</span>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-[11px] text-zinc-500">
+            <span className="min-w-0">Best For: {primaryPhone.bestForCustomer}</span>
+            <span className="shrink-0 font-mono text-zinc-400">{primaryPhone.source}</span>
           </div>
         </div>
       </div>
@@ -1030,8 +1050,8 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                     : 'studio-pill text-zinc-300 hover:text-white'
                 }`}
               >
-                {brand !== 'All' && <BrandLogo brand={brand} className="h-3" />}
-                {brand === 'All' ? 'All Brands' : brand === 'Samsung' || brand === 'Vivo' ? null : brand}
+                {brand !== 'All' && <BrandLogo brand={brand} className="h-3" showText />}
+                {brand === 'All' && 'All Brands'}
               </button>
             ))}
           </div>

@@ -158,17 +158,40 @@ export function getPhoneScreenTexture(
       ctx.stroke();
     }
 
-    // Minimalist Authentic Lockscreen Date & Time
+    // Minimalist Authentic Lockscreen Date & Time (left display on wide foldable so crease never splits text)
+    const lockCenterX = isWideInner ? w * 0.25 : w / 2;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.78)';
     ctx.font = '500 25px Inter, system-ui, sans-serif';
-    ctx.fillText('Tuesday, November 25', w / 2, isWideInner ? 158 : 196);
+    ctx.fillText('Tuesday, November 25', lockCenterX, isWideInner ? 168 : 196);
 
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = isWideInner
-      ? '600 164px Inter, system-ui, sans-serif'
+      ? '600 116px Inter, system-ui, sans-serif'
       : '600 148px Inter, system-ui, sans-serif';
-    ctx.fillText('18:04', w / 2, isWideInner ? 304 : 330);
+    ctx.fillText('18:04', lockCenterX, isWideInner ? 286 : 330);
+
+    if (isWideInner) {
+      // Right foldable pane: Clean NIKZ Atelier Dual-Canvas Widget
+      const rx = w * 0.75;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.roundRect(rx - 150, 150, 300, 180, 26);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(230,198,125,0.32)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#E6C67D';
+      ctx.font = '600 18px Inter, system-ui, sans-serif';
+      ctx.fillText('ATELIER WORKSPACE', rx, 196);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '600 32px Inter, system-ui, sans-serif';
+      ctx.fillText('Jan 01, 2027', rx, 246);
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.font = '500 18px Inter, system-ui, sans-serif';
+      ctx.fillText('Dual ProMotion OLED', rx, 290);
+    }
 
     // Lockscreen Flashlight & Camera Quick-Action Circles (bottom corners)
     const btnY = h - 92;

@@ -78,6 +78,7 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
   const [prismGlow, setPrismGlow] = useState(true);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [lazyMountedCount, setLazyMountedCount] = useState(0);
   const handleSectionMounted = useCallback(() => {
     setLazyMountedCount((c) => c + 1);
@@ -163,6 +164,7 @@ export function App() {
           if (pageScrollBadgeRef.current) {
             pageScrollBadgeRef.current.textContent = `${Math.round(self.progress * 100)}%`;
           }
+          setShowScrollTop(self.progress > 0.08);
         },
       });
 
@@ -241,17 +243,17 @@ export function App() {
         }
       );
 
-      // A10: KPI Live Count-Up Ticker
+      // A10: KPI Live Count-Up Ticker (subtle upward finish without dropping values to 0)
       gsap.utils.toArray<HTMLElement>('.kpi-count').forEach((el) => {
         const targetVal = Number(el.dataset.target || '0');
         const prefix = el.dataset.prefix || '';
         const suffix = el.dataset.suffix || '';
-        const obj = { val: 0 };
+        const obj = { val: Math.round(targetVal * 0.88) };
         gsap.to(obj, {
           val: targetVal,
-          duration: 1.2,
+          duration: 0.6,
           ease: 'power2.out',
-          scrollTrigger: { trigger: '.kpi-strip', start: 'top 86%', once: true },
+          scrollTrigger: { trigger: '.kpi-strip', start: 'top 92%', once: true },
           onUpdate: () => {
             el.textContent = `${prefix}${Math.round(obj.val).toLocaleString('en-IN')}${suffix}`;
           },
@@ -572,9 +574,14 @@ export function App() {
       {/* Haute Atelier NIKZ Header + Engraved Gold Scroll Progress Rail */}
       <header className="fixed left-0 right-0 top-0 z-50 border-b border-[#E6C67D]/20 bg-[#040406]/92 backdrop-blur-md">
         <div className="lux-top-hairline luxury-hairline w-full origin-center" />
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-10">
           <a href="#nikz-aperture" className="shrink-0 transition hover:opacity-90">
-            <NikzLogo size="md" showTagline />
+            <span className="hidden sm:inline-flex">
+              <NikzLogo size="md" showTagline />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <NikzLogo size="sm" showTagline={false} />
+            </span>
           </a>
 
           <nav className="hidden items-center gap-3.5 whitespace-nowrap font-modern text-sm font-medium text-zinc-300 lg:flex xl:gap-4">
@@ -669,12 +676,13 @@ export function App() {
             <span className="hidden w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-zinc-400 sm:inline">
               <span ref={pageScrollBadgeRef} className="text-[#E6C67D]">0%</span>
             </span>
-            <a
+              <a
               href="#studio-360"
               onClick={() => soundEngine.playPortalWhoosh()}
-              className="shrink-0 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-3.5 py-1.5 font-modern text-xs font-bold text-zinc-950 shadow-[0_0_20px_-4px_rgba(230,198,125,0.6)] transition hover:scale-105"
+              className="shrink-0 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-2.5 py-1.5 font-modern text-[11px] font-bold text-zinc-950 shadow-[0_0_20px_-4px_rgba(230,198,125,0.6)] transition hover:scale-105 sm:px-3.5 sm:text-xs"
             >
-              Private Viewing
+              <span className="sm:hidden">360°</span>
+              <span className="hidden sm:inline">Private Viewing</span>
             </a>
           </div>
         </div>
@@ -812,21 +820,25 @@ export function App() {
         </Suspense>
       </main>
 
-      {/* #47 Floating Smooth Orbital Scroll-to-Top Return Button */}
+      {/* #47 Floating Smooth Orbital Scroll-to-Top Return Button (visible after scrolling) */}
       <button
         type="button"
         onClick={() => {
           soundEngine.playPortalWhoosh();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#E6C67D]/45 bg-[#060508]/90 px-3.5 py-2 font-mono text-[10px] text-[#F5E1A4] shadow-[0_0_24px_-4px_rgba(230,198,125,0.45)] backdrop-blur-xl transition hover:scale-105 hover:bg-[#E6C67D]/20"
+        aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 0 : -1}
+        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#E6C67D]/45 bg-[#060508]/90 px-3.5 py-2 font-mono text-[10px] text-[#F5E1A4] shadow-[0_0_24px_-4px_rgba(230,198,125,0.45)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-[#E6C67D]/20 ${
+          showScrollTop ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+        }`}
         title="Return to NIKZ 2027 Maison Atelier"
       >
         <ArrowUp className="h-3.5 w-3.5" />
         <span>TOP</span>
       </button>
 
-      <footer className="relative z-10 border-t border-[#E6C67D]/20 py-10 text-center text-xs text-zinc-400">
+      <footer className="relative z-10 border-t border-[#E6C67D]/20 pb-20 pt-10 text-center text-xs text-zinc-400 sm:py-10">
         <div className="lux-footer-line luxury-hairline mx-auto mb-8 max-w-5xl origin-center" />
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
           <div className="footer-kinetic-spread flex items-center gap-3 font-mono">

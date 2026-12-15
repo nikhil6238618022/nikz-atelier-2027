@@ -96,7 +96,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           </button>
         </div>
 
-        <div className="max-h-[62vh] overflow-y-auto p-3">
+        <div className="dark-scrollbar max-h-[62vh] overflow-y-auto p-3">
           {!query.trim() && (
             <div className="mb-3 px-2">
               <div className="mb-1.5 font-mono text-[10px] tracking-widest text-zinc-500">
@@ -227,12 +227,24 @@ export const FlagshipVaultDrawer: React.FC<VaultDrawerProps> = ({
   onSelectPhone3D,
   onLaunchCustomDual,
 }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   const savedPhones = FLAGSHIP_PHONES.filter((p) => savedIds.includes(p.id));
 
   return (
     <div className="fixed inset-0 z-[70] flex justify-end bg-black/70 backdrop-blur-sm" onClick={onClose}>
       <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Private Shortlist"
         className="liquid-glass-pane flex h-full w-full max-w-md flex-col justify-between border-l border-white/15 bg-[#060911]/95 p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -255,7 +267,7 @@ export const FlagshipVaultDrawer: React.FC<VaultDrawerProps> = ({
           </button>
         </div>
 
-        <div className="my-4 flex-1 space-y-3 overflow-y-auto pr-1">
+        <div className="dark-scrollbar my-4 flex-1 space-y-3 overflow-y-auto pr-1">
           {savedPhones.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-xs text-zinc-400">
               Your shortlist is currently empty. Bookmark any edition to arrange a private comparison.

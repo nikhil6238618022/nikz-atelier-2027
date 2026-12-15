@@ -92,9 +92,9 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
               </div>
               <button
                 onClick={() => onInspectPhone3D(cp.phoneId)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFF7DF] to-[#E6C67D] px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:brightness-110"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#FFF7DF] to-[#E6C67D] px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:brightness-110"
               >
-                <Rotate3d className="h-3.5 w-3.5" />
+                <Rotate3d className="h-3.5 w-3.5 shrink-0" />
                 3D View
               </button>
             </div>
@@ -172,43 +172,46 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
         </div>
 
         <div className="lux-matrix-beam mb-4 h-[1.5px] w-full origin-left bg-gradient-to-r from-transparent via-[#E6C67D]/70 to-transparent" />
-        <div className="overflow-x-auto">
+        <div className="dark-scrollbar overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                <th className="py-3 pr-4">Edition &amp; Configuration</th>
-                <th className="py-3 pr-4">Architecture</th>
-                <th className="py-3 pr-4">Reserve &amp; Charge</th>
-                <th className="py-3 pr-4">Benchmark / Efficiency</th>
-                <th className="py-3 pr-4">India Valuation</th>
+                <th className="py-3 pr-3 sm:pr-4">Edition &amp; Configuration</th>
+                <th className="hidden py-3 pr-4 md:table-cell">Architecture</th>
+                <th className="hidden py-3 pr-4 lg:table-cell">Reserve &amp; Charge</th>
+                <th className="hidden py-3 pr-4 sm:table-cell">Benchmark / Score</th>
+                <th className="py-3 pr-3 sm:pr-4">India Valuation</th>
                 <th className="py-3 text-right">View</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {(showAllRows || query.trim() || brandFilter !== 'All' ? allSkus : allSkus.slice(0, 8)).map(({ phone, sku }) => (
                 <tr key={sku.skuId} className="sku-row transition hover:bg-white/[0.03]">
-                  <td className="py-4 pr-4">
+                  <td className="py-3.5 pr-3 sm:py-4 sm:pr-4">
                     <div className="flex items-center gap-2 font-semibold text-white">
                       <BrandLogo brand={phone.brand} className="h-3.5 shrink-0 text-zinc-300" showText={false} />
                       <span>{phone.modelName}</span>
                     </div>
-                    <div className="mt-0.5 text-xs text-zinc-400">
+                    <div className="mt-0.5 text-[11px] text-zinc-400">
                       {sku.variant} • {phone.launchYear}
                     </div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500 md:hidden">
+                      {phone.chipset} • {phone.batteryMah}mAh
+                    </div>
                   </td>
-                  <td className="py-4 pr-4 text-sm text-zinc-200">{phone.chipset}</td>
-                  <td className="py-4 pr-4 text-sm text-zinc-200">
+                  <td className="hidden py-4 pr-4 text-sm text-zinc-200 md:table-cell">{phone.chipset}</td>
+                  <td className="hidden py-4 pr-4 text-sm text-zinc-200 lg:table-cell">
                     {phone.batteryMah}mAh • {phone.wiredChargingW}W
                   </td>
-                  <td className="py-4 pr-4 font-mono text-xs sm:text-sm">
+                  <td className="hidden py-4 pr-4 font-mono text-xs sm:table-cell sm:text-sm">
                     <span className="text-[#F5E1A4]">{phone.geekbench6Multi.toLocaleString()}</span>
                     <span className="mx-1.5 text-zinc-600">/</span>
                     <span className="text-emerald-300">{sku.valueScore}</span>
                   </td>
-                  <td className="py-4 pr-4 font-mono text-sm font-semibold text-white">
+                  <td className="py-3.5 pr-3 font-mono text-xs font-semibold text-white sm:py-4 sm:pr-4 sm:text-sm">
                     {formatINR(sku.launchPriceInr)}
                   </td>
-                  <td className="py-4 text-right">
+                  <td className="py-3.5 text-right sm:py-4">
                     <div className="inline-flex items-center gap-1.5">
                       {onToggleVault && (
                         <button
@@ -226,7 +229,7 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
                       )}
                       <button
                         onClick={() => onInspectPhone3D(phone.id)}
-                        className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#E6C67D] hover:bg-[#E6C67D]/20"
+                        className="whitespace-nowrap rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:border-[#E6C67D] hover:bg-[#E6C67D]/20 sm:px-3 sm:text-xs"
                       >
                         360° 3D
                       </button>

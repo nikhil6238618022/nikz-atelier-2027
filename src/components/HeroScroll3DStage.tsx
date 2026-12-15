@@ -78,13 +78,14 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     if (!container || !triggerEl) return;
 
     const scene = new THREE.Scene();
+    const isDesktop = () => window.innerWidth >= 1024;
     const camera = new THREE.PerspectiveCamera(
-      31,
+      isDesktop() ? 31 : 38,
       container.clientWidth / container.clientHeight,
       0.1,
       100
     );
-    camera.position.set(0, 0.14, 10.1);
+    camera.position.set(0, 0.14, isDesktop() ? 10.1 : 12.2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -112,7 +113,6 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     warmRim.position.set(6, -2, -3);
     scene.add(warmRim);
 
-    const isDesktop = () => window.innerWidth >= 1024;
     const paradeGroup = new THREE.Group();
     paradeGroup.position.x = isDesktop() ? 1.82 : 0;
 
@@ -203,13 +203,14 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
 
       // Clean depth arrival when entering from top Hero
       const baseX = desktop ? 1.82 : 0;
-      paradeGroup.position.x = THREE.MathUtils.lerp(baseX + 0.9, baseX, enter);
-      paradeGroup.position.y = THREE.MathUtils.lerp(-0.28, -0.02, enter);
-      paradeGroup.position.z = THREE.MathUtils.lerp(-2.6, 0, enter);
+      const baseY = desktop ? -0.02 : -1.02;
+      paradeGroup.position.x = desktop ? THREE.MathUtils.lerp(baseX + 0.9, baseX, enter) : 0;
+      paradeGroup.position.y = THREE.MathUtils.lerp(baseY - 0.2, baseY, enter);
+      paradeGroup.position.z = THREE.MathUtils.lerp(-1.6, 0, enter);
       floorRing.rotation.z = p * Math.PI * 0.5;
 
       // NON-COLLIDING CURVED SHOWCASE ARC:
-      // Neighbors separate widely in X (±2.15m) & deeply in Z (-1.2m to -3.2m) so phones never intersect!
+      // Neighbors separate widely in X & deeply in Z so phones never intersect or clip adjacent rims!
       const trackCursor = p * (HERO_BRANDS.length - 1);
       const explodeBase = THREE.MathUtils.clamp((p - 0.78) / 0.22, 0, 1);
 
@@ -225,19 +226,19 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
           bestSpot = idx;
         }
 
-        const visible = absOff < 1.35;
+        const visible = absOff < 1.12;
         rig.root.visible = visible;
         if (!visible) return;
 
-        const focus = Math.exp(-absOff * absOff * 2.2);
+        const focus = Math.exp(-absOff * absOff * 2.4);
         const arcAngle = THREE.MathUtils.clamp(offset * 0.95, -Math.PI * 0.48, Math.PI * 0.48);
-        const x = Math.sin(arcAngle) * 2.18;
-        const z = THREE.MathUtils.lerp(-1.25 - absOff * 1.45, 1.25, focus);
+        const x = Math.sin(arcAngle) * (desktop ? 2.55 : 1.38);
+        const z = THREE.MathUtils.lerp(-1.55 - absOff * 1.55, 1.25, focus);
         const y = THREE.MathUtils.lerp(-0.14, 0.08, focus);
 
         rig.root.position.set(x, y, z);
 
-        const targetScale = THREE.MathUtils.lerp(desktop ? 0.54 : 0.46, desktop ? 0.9 : 0.76, focus);
+        const targetScale = THREE.MathUtils.lerp(desktop ? 0.52 : 0.36, desktop ? 0.9 : 0.62, focus);
         rig.root.scale.setScalar(targetScale);
 
         // Smooth 3/4 gallery sweep around showcase front/back (never edge-on slicing!)
@@ -255,8 +256,15 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
         setSpotlightIdx(bestSpot);
       }
 
-      camera.position.z = THREE.MathUtils.lerp(10.6, 9.75, Math.sin(p * Math.PI) * 0.5 + enter * 0.5);
-      camera.lookAt(desktop ? 0.24 : 0, -0.04, 0);
+      const targetFov = desktop ? 31 : 38;
+      if (camera.fov !== targetFov) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
+      camera.position.z = desktop
+        ? THREE.MathUtils.lerp(10.6, 9.75, Math.sin(p * Math.PI) * 0.5 + enter * 0.5)
+        : 12.8;
+      camera.lookAt(desktop ? 0.24 : 0, desktop ? -0.04 : -0.35, 0);
 
       renderer.render(scene, camera);
 
@@ -378,7 +386,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
             background: `${chapter.beamGrad}`,
           }}
         />
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-full bg-gradient-to-r from-[#040406] via-[#040406]/88 to-transparent lg:w-[53%]" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-full bg-gradient-to-b from-[#040406]/90 via-transparent to-[#040406]/75 lg:w-[53%] lg:bg-gradient-to-r lg:from-[#040406] lg:via-[#040406]/88 lg:to-transparent" />
 
         <div
           ref={canvasContainerRef}

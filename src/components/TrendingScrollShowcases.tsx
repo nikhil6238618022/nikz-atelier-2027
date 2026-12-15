@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Calendar, Sparkles, Volume2, Zap } from 'lucide-react';
+import { ArrowDown, Calendar, Rotate3d, Sparkles, Zap } from 'lucide-react';
 import { NikzLogo } from './NikzLogo';
 import { BrandLogo } from './BrandLogo';
 import { BrandName } from '../data/flagships';
@@ -366,11 +366,16 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
             type="button"
             onClick={() => triggerChromaticFlare(true, 1.25)}
             onMouseEnter={() => soundEngine.playHoverTick(3)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#F5E1A4]/45 bg-[#E6C67D]/15 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F5E1A4] transition hover:bg-[#E6C67D]/25"
+            aria-pressed={overdrive}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] transition ${
+              overdrive
+                ? 'border-[#FFF7DF] bg-[#E6C67D]/35 text-[#FFF7DF] shadow-[0_0_24px_-4px_rgba(230,198,125,0.85)]'
+                : 'border-[#F5E1A4]/45 bg-[#E6C67D]/15 text-[#F5E1A4] hover:bg-[#E6C67D]/25'
+            }`}
             title="Illuminate Atelier"
           >
-            <Zap className="h-3 w-3 text-[#E6C67D]" />
-            ILLUMINATE
+            <Zap className={`h-3 w-3 ${overdrive ? 'text-[#FFF7DF]' : 'text-[#E6C67D]'}`} />
+            {overdrive ? 'ILLUMINATED' : 'ILLUMINATE'}
           </button>
         </div>
 
@@ -406,7 +411,7 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
               <BrandLogo
                 brand={brand}
                 className="h-3.5 text-white"
-                showText={brand !== 'Samsung' && brand !== 'Vivo'}
+                showText
               />
             </button>
           ))}
@@ -429,7 +434,7 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
             onClick={() => soundEngine.playPortalWhoosh()}
             className="studio-pill inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 px-6 py-2.5 font-modern text-xs font-medium text-[#F5F1E8] transition hover:scale-105 hover:border-[#E6C67D]/70"
           >
-            <Volume2 className="h-3.5 w-3.5 text-[#E6C67D]" />
+            <Rotate3d className="h-3.5 w-3.5 text-[#E6C67D]" />
             Private Viewing
           </a>
         </div>
@@ -494,6 +499,19 @@ export const IndiaPathDrawTimeline: React.FC = () => {
             strokeDasharray="1300"
             strokeDashoffset="1300"
           />
+          {[
+            { cx: 40, cy: 50, year: '2024' },
+            { cx: 600, cy: 45, year: '2025' },
+            { cx: 1160, cy: 40, year: '2026' },
+          ].map((pt) => (
+            <g key={pt.year}>
+              <circle cx={pt.cx} cy={pt.cy} r="11" fill="rgba(230,198,125,0.16)" stroke="rgba(230,198,125,0.5)" strokeWidth="1.2" />
+              <circle cx={pt.cx} cy={pt.cy} r="4.5" fill="#FFF7DF" />
+              <text x={pt.cx} y={pt.cy - 18} textAnchor="middle" fill="#E6C67D" fontSize="11" fontFamily="monospace" fontWeight="700">
+                {pt.year}
+              </text>
+            </g>
+          ))}
         </svg>
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -41,6 +41,20 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
   const [shareMetric, setShareMetric] = useState<'value' | 'volume'>('value');
   const [selectedYear, setSelectedYear] = useState<'All' | 2024 | 2025 | 2026>('All');
   const [selectedBrand, setSelectedBrand] = useState<'All' | BrandName>('All');
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const valueTimelineData = useMemo(
+    () => VERIFIED_SHARE_TIMELINE.filter((row) => row.AppleValue !== null),
+    []
+  );
 
   const modelSalesChartData = useMemo(() => {
     return FLAGSHIP_PHONES.filter((p) =>
@@ -144,15 +158,15 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
       </div>
 
       {/* Top Brand KPI Summary Strip (3D Perspective Fan Animation) */}
-      <div className="perspective-stage mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="perspective-stage mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {BRAND_SUMMARIES.map((b) => (
-          <div key={b.brand} className="studio-panel brand-fan-card rounded-2xl p-4">
+          <div key={b.brand} className="studio-panel brand-fan-card rounded-2xl p-4 last:col-span-2 sm:last:col-span-1">
             <div className="flex items-center justify-between">
               <div className="text-white">
                 <BrandLogo
                   brand={b.brand as BrandName}
                   className="h-4 text-white"
-                  showText={b.brand !== 'Samsung' && b.brand !== 'Vivo'}
+                  showText
                 />
               </div>
               <span
@@ -184,14 +198,16 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
       {/* Charts Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Chart 1: Counterpoint/IDC Verified India Brand Share (2024 - 2026) */}
-        <div className="studio-panel chart-slide-left rounded-3xl p-6 lg:col-span-5">
+        <div className="studio-panel chart-slide-left min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
                 India Brand Market Share (%)
               </h3>
               <p className="text-xs text-zinc-400">
-                Verified Counterpoint Research & IDC public tables
+                {shareMetric === 'value'
+                  ? 'Counterpoint/IDC verified annual Value share (2024–2025)'
+                  : 'Counterpoint/IDC reported Volume share (2024–2026 YTD)'}
               </p>
             </div>
             <div className="studio-pill flex rounded-lg p-0.5 text-[11px]">
@@ -220,57 +236,71 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
 
           <div className="mt-5 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={VERIFIED_SHARE_TIMELINE} margin={{ top: 10, right: 32, left: -12, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gApple" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E4E4E7" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#E4E4E7" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gSamsung" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gVivo" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366F1" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="year" stroke="#a1a1aa" fontSize={12} padding={{ left: 12, right: 18 }} />
-                <YAxis stroke="#a1a1aa" fontSize={12} unit="%" domain={[0, 32]} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#0c0e14',
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                    color: '#f4f4f5',
-                  }}
-                  itemStyle={{ color: '#f4f4f5' }}
-                  labelStyle={{ color: '#E6C67D', fontWeight: 600 }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                {shareMetric === 'value' ? (
-                  <>
-                    <Area type="monotone" dataKey="AppleValue" name="Apple Value %" stroke="#E4E4E7" strokeWidth={2.5} fill="url(#gApple)" connectNulls />
-                    <Area type="monotone" dataKey="SamsungValue" name="Samsung Value %" stroke="#3B82F6" strokeWidth={2.5} fill="url(#gSamsung)" connectNulls />
-                    <Area type="monotone" dataKey="VivoValue" name="Vivo Value %" stroke="#6366F1" strokeWidth={2.5} fill="url(#gVivo)" connectNulls />
-                    <Area type="monotone" dataKey="OnePlusValue" name="OnePlus Value %" stroke="#EF4444" strokeWidth={2} fillOpacity={0} connectNulls />
-                  </>
-                ) : (
-                  <>
-                    <Area type="monotone" dataKey="VivoVolume" name="Vivo Volume %" stroke="#6366F1" strokeWidth={2.5} fill="url(#gVivo)" connectNulls />
-                    <Area type="monotone" dataKey="SamsungVolume" name="Samsung Volume %" stroke="#3B82F6" strokeWidth={2.5} fill="url(#gSamsung)" connectNulls />
-                    <Area type="monotone" dataKey="AppleVolume" name="Apple Volume %" stroke="#E4E4E7" strokeWidth={2.5} fill="url(#gApple)" connectNulls />
-                  </>
-                )}
-              </AreaChart>
+              {shareMetric === 'value' ? (
+                <AreaChart data={valueTimelineData} margin={{ top: 10, right: 20, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gApple" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#E4E4E7" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#E4E4E7" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gSamsung" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gVivo" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <XAxis dataKey="year" stroke="#a1a1aa" fontSize={11} padding={{ left: 20, right: 20 }} />
+                  <YAxis stroke="#a1a1aa" fontSize={11} unit="%" domain={[0, 32]} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0c0e14',
+                      border: '1px solid rgba(255,255,255,0.16)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                      color: '#f4f4f5',
+                    }}
+                    itemStyle={{ color: '#f4f4f5' }}
+                    labelStyle={{ color: '#E6C67D', fontWeight: 600 }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '10px' }} />
+                  <Area type="monotone" dataKey="AppleValue" name="Apple Value %" stroke="#E4E4E7" strokeWidth={2.5} fill="url(#gApple)" />
+                  <Area type="monotone" dataKey="SamsungValue" name="Samsung Value %" stroke="#3B82F6" strokeWidth={2.5} fill="url(#gSamsung)" />
+                  <Area type="monotone" dataKey="VivoValue" name="Vivo Value %" stroke="#6366F1" strokeWidth={2.5} fill="url(#gVivo)" />
+                  <Area type="monotone" dataKey="OnePlusValue" name="OnePlus Value %" stroke="#EF4444" strokeWidth={2} fillOpacity={0} />
+                </AreaChart>
+              ) : (
+                <BarChart data={VERIFIED_SHARE_TIMELINE} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <XAxis dataKey="year" stroke="#a1a1aa" fontSize={11} />
+                  <YAxis stroke="#a1a1aa" fontSize={11} unit="%" domain={[0, 30]} />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                    contentStyle={{
+                      backgroundColor: '#0c0e14',
+                      border: '1px solid rgba(255,255,255,0.16)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                      color: '#f4f4f5',
+                    }}
+                    itemStyle={{ color: '#f4f4f5' }}
+                    labelStyle={{ color: '#E6C67D', fontWeight: 600 }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '10px' }} />
+                  <Bar dataKey="VivoVolume" name="Vivo Vol %" fill="#6366F1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="SamsungVolume" name="Samsung Vol %" fill="#3B82F6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="AppleVolume" name="Apple Vol %" fill="#E4E4E7" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              )}
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Chart 2: Yearly Sales Momentum */}
-        <div className="studio-panel chart-slide-right rounded-3xl p-6 lg:col-span-7">
+        <div className="studio-panel chart-slide-right min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-xl font-bold text-white">
@@ -288,8 +318,8 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
           <div className="mt-5 h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={modelSalesChartData}
-                margin={{ top: 10, right: 16, left: 26, bottom: 44 }}
+                data={isMobile ? modelSalesChartData.slice(0, 6) : modelSalesChartData}
+                margin={{ top: 10, right: isMobile ? 8 : 16, left: isMobile ? 16 : 26, bottom: 52 }}
                 onClick={(state) => {
                   const payload = state?.activePayload?.[0]?.payload;
                   if (payload?.id) onInspectPhone3D(payload.id);
@@ -299,13 +329,16 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
                 <XAxis
                   dataKey="name"
                   stroke="#a1a1aa"
-                  fontSize={10}
-                  angle={-28}
+                  fontSize={isMobile ? 9 : 10}
+                  angle={-30}
                   textAnchor="end"
                   interval={0}
-                  height={68}
+                  height={72}
+                  tickFormatter={(v: string) =>
+                    isMobile ? v.replace('Apple ', '').replace('Samsung ', '').replace('Galaxy ', '') : v
+                  }
                 />
-                <YAxis stroke="#a1a1aa" fontSize={11} unit="k" />
+                <YAxis stroke="#a1a1aa" fontSize={10} unit="k" width={isMobile ? 48 : 52} />
                 <Tooltip
                   cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                   contentStyle={{
@@ -336,7 +369,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
 
       {/* Bottom Row: Geekbench 6 Performance Chart + Verified Counterpoint/IDC Timeline */}
       <div className="perspective-stage mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="studio-panel chart-bottom-left rounded-3xl p-6 lg:col-span-6">
+        <div className="studio-panel chart-bottom-left min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -349,20 +382,36 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
             <Award className="h-5 w-5 text-amber-400" />
           </div>
 
-          <div className="mt-4 h-72 w-full">
+          <div className="mt-4 h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={benchmarkChartData}
                 layout="vertical"
-                margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
+                margin={{ top: 4, right: isMobile ? 12 : 18, left: 2, bottom: 4 }}
                 onClick={(state) => {
                   const payload = state?.activePayload?.[0]?.payload;
                   if (payload?.id) onInspectPhone3D(payload.id);
                 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
-                <XAxis type="number" stroke="#a1a1aa" fontSize={11} domain={[0, 14000]} />
-                <YAxis type="category" dataKey="name" stroke="#e4e4e7" fontSize={11} width={120} />
+                <XAxis
+                  type="number"
+                  stroke="#a1a1aa"
+                  fontSize={10}
+                  domain={[0, 14000]}
+                  tickFormatter={(v: number) => (v === 0 ? '0' : `${Math.round(v / 1000)}k`)}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  stroke="#e4e4e7"
+                  fontSize={isMobile ? 9 : 10.5}
+                  width={isMobile ? 102 : 146}
+                  interval={0}
+                  tickFormatter={(v: string) =>
+                    isMobile ? v.replace('Samsung ', '').replace('Galaxy ', '') : v
+                  }
+                />
                 <Tooltip
                   cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                   contentStyle={{
@@ -388,7 +437,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
           </div>
         </div>
 
-        <div className="studio-panel chart-bottom-right rounded-3xl p-6 lg:col-span-6">
+        <div className="studio-panel chart-bottom-right min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-6">
           <h3 className="font-display text-xl font-bold text-white">
             Key Market Developments
           </h3>
@@ -408,7 +457,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: BRAND_COLORS[rec.brand] }}
                     />
-                    <BrandLogo brand={rec.brand} className="h-3 text-white" />
+                    <BrandLogo brand={rec.brand} className="h-3 text-white" showText />
                     <span className="font-mono text-xs text-[#F5E1A4]">
                       {rec.year}
                     </span>

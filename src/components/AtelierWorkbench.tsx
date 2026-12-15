@@ -88,6 +88,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
   const [votedBrand, setVotedBrand] = useState<BrandName | null>(null);
   const [apiConnected, setApiConnected] = useState(false);
   const [issuedCount, setIssuedCount] = useState(0);
+  const [issuedPass, setIssuedPass] = useState<{ code: string; guestName: string; preferredHouse: BrandName } | null>(null);
 
   // Battle & Charge Race state
   const [fighterAId, setFighterAId] = useState('galaxy-s26-ultra');
@@ -230,15 +231,20 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
       setApiConnected(true);
       setIssuedCount(remote.invitationsCount);
     }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440"><rect width="840" height="440" rx="24" fill="#060508" stroke="#E6C67D" stroke-width="2"/><text x="52" y="80" fill="#E6C67D" font-family="monospace" font-size="18">NIKZ ATELIER • JAN 01 2027 PRIVATE INVITATION</text><text x="52" y="150" fill="#FFF" font-family="sans-serif" font-weight="700" font-size="44">${cleanName.toUpperCase()}</text><text x="52" y="210" fill="#F5E1A4" font-family="monospace" font-size="22">${code} • ${vipBrand.toUpperCase()} EDITION</text></svg>`;
+    setIssuedPass({ code, guestName: cleanName, preferredHouse: vipBrand });
+    setStatusMsg(remote ? `Registered on Concierge Registry: ${code}` : `Invitation issued: ${code}`);
+  };
+
+  const handleDownloadPassSvg = () => {
+    if (!issuedPass) return;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440"><rect width="840" height="440" rx="24" fill="#060508" stroke="#E6C67D" stroke-width="2"/><text x="52" y="80" fill="#E6C67D" font-family="monospace" font-size="18">NIKZ ATELIER • JAN 01 2027 PRIVATE INVITATION</text><text x="52" y="150" fill="#FFF" font-family="sans-serif" font-weight="700" font-size="44">${issuedPass.guestName.toUpperCase()}</text><text x="52" y="210" fill="#F5E1A4" font-family="monospace" font-size="22">${issuedPass.code} • ${issuedPass.preferredHouse.toUpperCase()} EDITION</text></svg>`;
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${code}.svg`;
+    a.download = `${issuedPass.code}.svg`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMsg(remote ? `Registered on Concierge Registry: ${code}` : `Invitation issued: ${code}`);
   };
 
   const handleDownloadIcs = () => {
@@ -395,6 +401,26 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
                 <Award className="h-4 w-4" />
                 Issue Invitation Dossier
               </button>
+              {issuedPass && (
+                <div className="mt-4 rounded-xl border border-[#E6C67D]/45 bg-[#0A080D] p-3.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#E6C67D]">
+                    <span>PASS READY</span>
+                    <span>{issuedPass.preferredHouse.toUpperCase()} HOUSE</span>
+                  </div>
+                  <div className="mt-1 font-display text-lg font-bold text-white">
+                    {issuedPass.guestName}
+                  </div>
+                  <div className="font-mono text-xs text-[#F5E1A4]">{issuedPass.code}</div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPassSvg}
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E6C67D]/40 bg-[#E6C67D]/10 py-1.5 text-xs font-semibold text-[#F5E1A4] transition hover:bg-[#E6C67D]/20"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download Pass (.SVG)
+                  </button>
+                </div>
+              )}
               {statusMsg && (
                 <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-emerald-300">
                   <CheckCircle2 className="h-4 w-4" />

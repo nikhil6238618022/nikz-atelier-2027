@@ -4,8 +4,14 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background-color: #040406;
     color: #f5f1e8;
+  }
+
+  ::selection {
+    background-color: rgba(230, 198, 125, 0.28);
+    color: #fff7df;
   }
 
   body {
@@ -69,6 +75,11 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: titaniumShimmer 8s linear infinite;
+}
+
+.titanium-text::selection {
+  -webkit-text-fill-color: #fff7df;
+  background-color: rgba(230, 198, 125, 0.28);
 }
 
 .cyber-badge {
@@ -237,4 +248,24 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.dark-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 198, 125, 0.35) rgba(255, 255, 255, 0.04);
+}
+.dark-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9999px;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(230, 198, 125, 0.32);
+  border-radius: 9999px;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 198, 125, 0.55);
 }
