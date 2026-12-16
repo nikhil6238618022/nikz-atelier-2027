@@ -235,14 +235,23 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
     setStatusMsg(remote ? `Registered on Concierge Registry: ${code}` : `Invitation issued: ${code}`);
   };
 
+  const escapeXml = (val: string) =>
+    val.replace(/[<>&"']/g, (ch) =>
+      ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch === '"' ? '&quot;' : '&apos;'
+    );
+
   const handleDownloadPassSvg = () => {
     if (!issuedPass) return;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440"><rect width="840" height="440" rx="24" fill="#060508" stroke="#E6C67D" stroke-width="2"/><text x="52" y="80" fill="#E6C67D" font-family="monospace" font-size="18">NIKZ ATELIER • JAN 01 2027 PRIVATE INVITATION</text><text x="52" y="150" fill="#FFF" font-family="sans-serif" font-weight="700" font-size="44">${issuedPass.guestName.toUpperCase()}</text><text x="52" y="210" fill="#F5E1A4" font-family="monospace" font-size="22">${issuedPass.code} • ${issuedPass.preferredHouse.toUpperCase()} EDITION</text></svg>`;
+    const safeName = escapeXml(issuedPass.guestName.toUpperCase());
+    const safeCode = escapeXml(issuedPass.code);
+    const safeHouse = escapeXml(issuedPass.preferredHouse.toUpperCase());
+    const safeFilename = issuedPass.code.replace(/[^A-Z0-9-]/gi, '') || 'NIKZ-2027-PASS';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440"><rect width="840" height="440" rx="24" fill="#060508" stroke="#E6C67D" stroke-width="2"/><text x="52" y="80" fill="#E6C67D" font-family="monospace" font-size="18">NIKZ ATELIER • JAN 01 2027 PRIVATE INVITATION</text><text x="52" y="150" fill="#FFF" font-family="sans-serif" font-weight="700" font-size="44">${safeName}</text><text x="52" y="210" fill="#F5E1A4" font-family="monospace" font-size="22">${safeCode} • ${safeHouse} EDITION</text></svg>`;
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${issuedPass.code}.svg`;
+    a.download = `${safeFilename}.svg`;
     a.click();
     URL.revokeObjectURL(url);
   };

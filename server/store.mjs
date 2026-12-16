@@ -4,6 +4,37 @@ import os from 'node:os';
 
 export const VALID_BRANDS = ['Apple', 'Samsung', 'OnePlus', 'Vivo', 'Motorola'];
 
+const MAX_INVITATIONS = 2000;
+const MAX_SHORTLISTS = 500;
+const rateBuckets = new Map();
+
+const ROUTE_RATE_LIMITS = {
+  votes: { limit: 30, windowMs: 60_000 },
+  invitations: { limit: 12, windowMs: 60_000 },
+  shortlist: { limit: 40, windowMs: 60_000 },
+};
+
+export function checkRateLimit(clientIp, route) {
+  const cfg = ROUTE_RATE_LIMITS[route];
+  if (!cfg) return { allowed: true, retryAfterSec: 0 };
+  const now = Date.now();
+  const key = `${String(clientIp || 'anon').slice(0, 64)}::${route}`;
+  const list = (rateBuckets.get(key) || []).filter((ts) => now - ts < cfg.windowMs);
+  if (list.length >= cfg.limit) {
+    const oldest = list[0];
+    const retryAfterSec = Math.max(1, Math.ceil((cfg.windowMs - (now - oldest)) / 1000));
+    rateBuckets.set(key, list);
+    return { allowed: false, retryAfterSec };
+  }
+  list.push(now);
+  rateBuckets.set(key, list);
+  if (rateBuckets.size > 2000) {
+    const firstKey = rateBuckets.keys().next().value;
+    if (firstKey) rateBuckets.delete(firstKey);
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 const DEFAULT_STATE = {
   votes: {
     Apple: 242,
@@ -114,6 +145,9 @@ export function handleInvitationPost(payload) {
     issuedAt: new Date().toISOString(),
   };
   store.invitations.push(entry);
+  if (store.invitations.length > MAX_INVITATIONS) {
+    store.invitations = store.invitations.slice(-MAX_INVITATIONS);
+  }
   writeStore(store);
   return {
     status: 201,
@@ -144,16 +178,67 @@ export function handleShortlistPut(payload) {
   const savedIds = [...new Set(rawIds.map((id) => String(id).trim()).filter((id) => /^[a-z0-9-]{2,48}$/.test(id)))].slice(0, 23);
   const store = readStore();
   store.shortlists[clientId] = savedIds;
+  const clientKeys = Object.keys(store.shortlists);
+  if (clientKeys.length > MAX_SHORTLISTS) {
+    delete store.shortlists[clientKeys[0]];
+  }
   writeStore(store);
   return { status: 200, body: { ok: true, savedIds } };
+}
+
+function isAllowedWriteRequest({ method, origin, host, contentType }) {
+  if (method !== 'POST' && method !== 'PUT') return { ok: true };
+
+  const normType = String(contentType || '').toLowerCase();
+  if (!normType.includes('application/json')) {
+    return { ok: false, status: 415, error: 'Content-Type must be application/json.' };
+  }
+
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const reqHost = String(host).toLowerCase();
+      if (originHost !== reqHost) {
+        return { ok: false, status: 403, error: 'Cross-origin mutation blocked.' };
+      }
+    } catch {
+      return { ok: false, status: 403, error: 'Invalid request origin.' };
+    }
+  }
+  return { ok: true };
 }
 
 /**
  * Shared route dispatcher used by Node local server, Vercel Function, and Netlify Function.
  */
-export function dispatchApiRoute({ method, route, body = {}, clientId = null }) {
+export function dispatchApiRoute({
+  method,
+  route,
+  body = {},
+  clientId = null,
+  clientIp = 'anon',
+  origin = '',
+  host = '',
+  contentType = 'application/json',
+}) {
   const normMethod = String(method || '').toUpperCase();
   const normRoute = String(route || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+
+  const guard = isAllowedWriteRequest({ method: normMethod, origin, host, contentType });
+  if (!guard.ok) {
+    return { status: guard.status, body: { ok: false, error: guard.error } };
+  }
+
+  if (normMethod === 'POST' || normMethod === 'PUT') {
+    const rate = checkRateLimit(clientIp, normRoute);
+    if (!rate.allowed) {
+      return {
+        status: 429,
+        headers: { 'Retry-After': String(rate.retryAfterSec) },
+        body: { ok: false, error: 'Rate limit exceeded. Please wait before retrying.' },
+      };
+    }
+  }
 
   if (normMethod === 'GET' && normRoute === 'health') {
     return {

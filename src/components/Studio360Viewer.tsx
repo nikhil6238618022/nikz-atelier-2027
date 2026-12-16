@@ -177,7 +177,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.minDistance = 2.8;
+    controls.minDistance = 2.5;
     controls.maxDistance = 14.5;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 1.75;
@@ -269,8 +269,8 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     const primaryRig = buildFlagshipPhoneModel(primaryPhone, finishIndex);
     primaryRigRef.current = primaryRig;
     if (dualMode) {
-      primaryRig.root.position.set(hasFoldable ? -1.62 : -1.48, 0, 0);
-      if (hasFoldable) primaryRig.root.scale.setScalar(0.76);
+      primaryRig.root.position.set(hasFoldable ? -1.72 : -1.5, 0, 0);
+      if (hasFoldable) primaryRig.root.scale.setScalar(0.86);
     }
     phonesGroup.add(primaryRig.root);
 
@@ -319,15 +319,15 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     let secondaryRig: BuiltPhoneRig | null = null;
     if (dualMode) {
       secondaryRig = buildFlagshipPhoneModel(comparePhone, compareFinishIndex);
-      secondaryRig.root.position.set(hasFoldable ? 1.62 : 1.48, 0, 0);
-      if (hasFoldable) secondaryRig.root.scale.setScalar(0.76);
+      secondaryRig.root.position.set(hasFoldable ? 1.72 : 1.5, 0, 0);
+      if (hasFoldable) secondaryRig.root.scale.setScalar(0.86);
       secondaryRigRef.current = secondaryRig;
       phonesGroup.add(secondaryRig.root);
-      camera.position.set(0, 0.25, hasFoldable ? 10.6 : 8.4);
+      camera.position.set(0, 0.25, hasFoldable ? 10.2 : 7.9);
       controlsRef.current?.target.set(0, 0, 0);
       controlsRef.current?.update();
-    } else if (camera.position.z > 7.4) {
-      camera.position.set(2.1, 0.35, 6.8);
+    } else if (camera.position.z > 6.9) {
+      camera.position.set(1.9, 0.3, 6.2);
       controlsRef.current?.target.set(0, 0, 0);
       controlsRef.current?.update();
     }
@@ -454,7 +454,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     if (!cam || !ctrl) return;
     setAutoRotate(false);
 
-    const dist = dualMode ? (isFoldableActive ? 10.6 : 8.4) : 6.45;
+    const dist = dualMode ? (isFoldableActive ? 10.2 : 7.9) : 6.2;
     if (preset === 'hero') cam.position.set(2.3, 0.45, dist);
     if (preset === 'front') cam.position.set(0, 0, dist);
     if (preset === 'rear') cam.position.set(0, 0.08, -dist);
@@ -527,16 +527,22 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
           <input
             ref={photosInputRef}
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/avif"
             multiple
             className="hidden"
             onChange={(e) => {
-              const files = Array.from(e.target.files ?? []).sort((a, b) =>
-                a.name.localeCompare(b.name, undefined, { numeric: true })
-              );
+              const MAX_FILE_BYTES = 15 * 1024 * 1024;
+              const files = Array.from(e.target.files ?? [])
+                .filter((f) => f.type.startsWith('image/') && f.size <= MAX_FILE_BYTES)
+                .slice(0, 36)
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+              e.target.value = '';
               if (!files.length) return;
               const urls = files.map((f) => URL.createObjectURL(f));
-              setCustomPhotoFrames((prev) => ({ ...prev, [primaryPhone.id]: urls }));
+              setCustomPhotoFrames((prev) => {
+                prev[primaryPhone.id]?.forEach((u) => URL.revokeObjectURL(u));
+                return { ...prev, [primaryPhone.id]: urls };
+              });
               setTurntableDeg(0);
               setViewMode('photo');
               onToggleDualMode(false);
@@ -548,10 +554,16 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             accept=".glb,.gltf"
             className="hidden"
             onChange={(e) => {
+              const MAX_GLB_BYTES = 25 * 1024 * 1024;
               const file = e.target.files?.[0];
-              if (!file) return;
+              e.target.value = '';
+              if (!file || file.size > MAX_GLB_BYTES || !/\.(glb|gltf)$/i.test(file.name)) return;
               const url = URL.createObjectURL(file);
-              setCustomGlbUrls((prev) => ({ ...prev, [primaryPhone.id]: url }));
+              setCustomGlbUrls((prev) => {
+                const old = prev[primaryPhone.id];
+                if (old) URL.revokeObjectURL(old);
+                return { ...prev, [primaryPhone.id]: url };
+              });
               setViewMode('3d');
               onToggleDualMode(false);
             }}

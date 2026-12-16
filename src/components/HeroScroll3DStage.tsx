@@ -140,7 +140,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
       transparent: true,
       depthWrite: false,
     });
-    const ringGeo = new THREE.RingGeometry(1.42, 1.445, 72);
+    const ringGeo = new THREE.RingGeometry(1.52, 1.545, 72);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xe6c67d,
       transparent: true,
@@ -153,10 +153,10 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
 
     const floorHalo = new THREE.Mesh(floorGeo, floorMat);
     floorHalo.rotation.x = -Math.PI / 2;
-    floorHalo.position.set(0.1, -1.86, 1.0);
+    floorHalo.position.set(0.1, -1.62, 0.85);
     const floorRing = new THREE.Mesh(ringGeo, ringMat);
     floorRing.rotation.x = -Math.PI / 2;
-    floorRing.position.set(0.1, -1.855, 1.0);
+    floorRing.position.set(0.1, -1.615, 0.85);
     paradeGroup.add(floorHalo, floorRing);
 
     const rigs: { rig: BuiltPhoneRig; baseYaw: number }[] = [];
@@ -202,15 +202,15 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
       const desktop = isDesktop();
 
       // Clean depth arrival when entering from top Hero
-      const baseX = desktop ? 1.82 : 0;
-      const baseY = desktop ? -0.02 : -1.02;
+      const baseX = desktop ? 1.72 : 0;
+      const baseY = desktop ? -0.02 : -0.82;
       paradeGroup.position.x = desktop ? THREE.MathUtils.lerp(baseX + 0.9, baseX, enter) : 0;
       paradeGroup.position.y = THREE.MathUtils.lerp(baseY - 0.2, baseY, enter);
       paradeGroup.position.z = THREE.MathUtils.lerp(-1.6, 0, enter);
       floorRing.rotation.z = p * Math.PI * 0.5;
 
       // NON-COLLIDING CURVED SHOWCASE ARC:
-      // Neighbors separate widely in X & deeply in Z so phones never intersect or clip adjacent rims!
+      // Neighbors separate widely in X & cleanly in Z so flagship phones stay bold without intersection!
       const trackCursor = p * (HERO_BRANDS.length - 1);
       const explodeBase = THREE.MathUtils.clamp((p - 0.78) / 0.22, 0, 1);
 
@@ -232,13 +232,13 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
 
         const focus = Math.exp(-absOff * absOff * 2.4);
         const arcAngle = THREE.MathUtils.clamp(offset * 0.95, -Math.PI * 0.48, Math.PI * 0.48);
-        const x = Math.sin(arcAngle) * (desktop ? 2.55 : 1.38);
-        const z = THREE.MathUtils.lerp(-1.55 - absOff * 1.55, 1.25, focus);
-        const y = THREE.MathUtils.lerp(-0.14, 0.08, focus);
+        const x = Math.sin(arcAngle) * (desktop ? 2.42 : 1.38);
+        const z = THREE.MathUtils.lerp(-0.65 - absOff * 1.05, 1.22, focus);
+        const y = THREE.MathUtils.lerp(-0.1, 0.06, focus);
 
         rig.root.position.set(x, y, z);
 
-        const targetScale = THREE.MathUtils.lerp(desktop ? 0.52 : 0.36, desktop ? 0.9 : 0.62, focus);
+        const targetScale = THREE.MathUtils.lerp(desktop ? 0.7 : 0.46, desktop ? 1.14 : 0.78, focus);
         rig.root.scale.setScalar(targetScale);
 
         // Smooth 3/4 gallery sweep around showcase front/back (never edge-on slicing!)
@@ -262,9 +262,9 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
         camera.updateProjectionMatrix();
       }
       camera.position.z = desktop
-        ? THREE.MathUtils.lerp(10.6, 9.75, Math.sin(p * Math.PI) * 0.5 + enter * 0.5)
-        : 12.8;
-      camera.lookAt(desktop ? 0.24 : 0, desktop ? -0.04 : -0.35, 0);
+        ? THREE.MathUtils.lerp(9.15, 8.45, Math.sin(p * Math.PI) * 0.5 + enter * 0.5)
+        : 11.4;
+      camera.lookAt(desktop ? 0.22 : 0, desktop ? -0.04 : -0.25, 0);
 
       renderer.render(scene, camera);
 

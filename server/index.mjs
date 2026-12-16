@@ -21,30 +21,56 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
-function sendJson(res, status, payload) {
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
+    ...SECURITY_HEADERS,
+    ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
 }
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
-    let raw = '';
+    const chunks = [];
+    let totalBytes = 0;
+    let aborted = false;
     req.on('data', (chunk) => {
-      raw += chunk;
-      if (raw.length > 16 * 1024) {
-        reject(new Error('Payload too large'));
+      if (aborted) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > 16 * 1024) {
+        aborted = true;
+        const err = new Error('Payload too large');
+        err.status = 413;
+        req.destroy();
+        reject(err);
+        return;
       }
+      chunks.push(buf);
     });
     req.on('end', () => {
-      if (!raw.trim()) return resolve({});
+      if (aborted) return;
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (!raw) return resolve({});
       try {
         resolve(JSON.parse(raw));
       } catch {
-        reject(new Error('Invalid JSON payload'));
+        const err = new Error('Invalid JSON payload');
+        err.status = 400;
+        reject(err);
       }
     });
     req.on('error', reject);
@@ -55,9 +81,14 @@ function serveStatic(reqUrl, res) {
   if (!fs.existsSync(DIST_DIR)) {
     return sendJson(res, 404, { ok: false, error: 'Frontend build not found. Run npm run build first.' });
   }
-  const cleanPath = decodeURIComponent(reqUrl.pathname === '/' ? '/index.html' : reqUrl.pathname);
+  let cleanPath;
+  try {
+    cleanPath = decodeURIComponent(reqUrl.pathname === '/' ? '/index.html' : reqUrl.pathname);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Malformed request path' });
+  }
   const candidate = path.resolve(DIST_DIR, `.${cleanPath}`);
-  if (!candidate.startsWith(DIST_DIR)) {
+  if (candidate !== DIST_DIR && !candidate.startsWith(DIST_DIR + path.sep)) {
     return sendJson(res, 403, { ok: false, error: 'Forbidden' });
   }
   const target = fs.existsSync(candidate) && fs.statSync(candidate).isFile()
@@ -66,13 +97,18 @@ function serveStatic(reqUrl, res) {
   const ext = path.extname(target).toLowerCase();
   res.writeHead(200, {
     'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-    'X-Content-Type-Options': 'nosniff',
+    ...SECURITY_HEADERS,
   });
   fs.createReadStream(target).pipe(res);
 }
 
 const server = http.createServer(async (req, res) => {
-  const reqUrl = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid request URL' });
+  }
 
   if (reqUrl.pathname.startsWith('/api/')) {
     try {
@@ -83,10 +119,14 @@ const server = http.createServer(async (req, res) => {
         route,
         body,
         clientId: reqUrl.searchParams.get('clientId'),
+        clientIp: req.socket?.remoteAddress || '127.0.0.1',
+        origin: String(req.headers.origin || ''),
+        host: String(req.headers.host || ''),
+        contentType: String(req.headers['content-type'] || ''),
       });
-      return sendJson(res, result.status, result.body);
+      return sendJson(res, result.status, result.body, result.headers || {});
     } catch (err) {
-      return sendJson(res, 400, { ok: false, error: err?.message || 'Request failed' });
+      return sendJson(res, err?.status || 400, { ok: false, error: err?.message || 'Request failed' });
     }
   }
 

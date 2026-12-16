@@ -1235,7 +1235,8 @@ export function buildFlagshipPhoneModel(
     const penCap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.08, 16), frameMat);
     penCap.position.y = -h * 0.34;
     sPenGroup.add(penBody, penCap);
-    sPenGroup.position.set(-w * 0.35, -h * 0.18, 0);
+    sPenGroup.position.set(-w * 0.35, -h * 0.12, 0);
+    sPenGroup.visible = false;
     root.add(sPenGroup);
   }
 
@@ -1245,7 +1246,8 @@ export function buildFlagshipPhoneModel(
     rearGroup.position.z = -clamped * 0.36;
     cameraGroup.position.z = -clamped * 0.68;
     if (sPenGroup) {
-      sPenGroup.position.y = -h * 0.18 - clamped * 0.72;
+      sPenGroup.visible = clamped > 0.02;
+      sPenGroup.position.y = -h * 0.12 - clamped * 0.78;
     }
   };
 
