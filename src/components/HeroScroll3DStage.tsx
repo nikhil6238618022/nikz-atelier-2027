@@ -159,7 +159,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     floorRing.position.set(0.1, -1.615, 0.85);
     paradeGroup.add(floorHalo, floorRing);
 
-    const rigs: { rig: BuiltPhoneRig; baseYaw: number }[] = [];
+    const rigs: { rig: BuiltPhoneRig; baseYaw: number; isFoldable: boolean }[] = [];
     HERO_BRANDS.forEach(({ id }, idx) => {
       const phone = FLAGSHIP_PHONES.find((p) => p.id === id) ?? FLAGSHIP_PHONES[0];
       const rig = buildFlagshipPhoneModel(phone, 0);
@@ -167,7 +167,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
       // Alternate clean front display & sculptural rear-camera 3/4 gallery angles
       const baseYaw = idx % 2 === 1 ? Math.PI - 0.38 : 0.38;
       paradeGroup.add(rig.root);
-      rigs.push({ rig, baseYaw });
+      rigs.push({ rig, baseYaw, isFoldable: phone.foldableType !== 'slab' });
     });
 
     scene.add(paradeGroup);
@@ -202,22 +202,22 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
       const desktop = isDesktop();
 
       // Clean depth arrival when entering from top Hero
-      const baseX = desktop ? 1.72 : 0;
-      const baseY = desktop ? -0.02 : -0.82;
+      const baseX = desktop ? 1.65 : 0;
+      const baseY = desktop ? -0.14 : -1.08;
       paradeGroup.position.x = desktop ? THREE.MathUtils.lerp(baseX + 0.9, baseX, enter) : 0;
-      paradeGroup.position.y = THREE.MathUtils.lerp(baseY - 0.2, baseY, enter);
-      paradeGroup.position.z = THREE.MathUtils.lerp(-1.6, 0, enter);
+      paradeGroup.position.y = THREE.MathUtils.lerp(baseY - 0.18, baseY, enter);
+      paradeGroup.position.z = THREE.MathUtils.lerp(-1.5, 0, enter);
       floorRing.rotation.z = p * Math.PI * 0.5;
 
       // NON-COLLIDING CURVED SHOWCASE ARC:
-      // Neighbors separate widely in X & cleanly in Z so flagship phones stay bold without intersection!
+      // Wide separation & responsive sizing so tall foldables clear navbar on PC and mobile phones clear heading!
       const trackCursor = p * (HERO_BRANDS.length - 1);
       const explodeBase = THREE.MathUtils.clamp((p - 0.78) / 0.22, 0, 1);
 
       let closestDist = Infinity;
       let bestSpot = 0;
 
-      rigs.forEach(({ rig, baseYaw }, idx) => {
+      rigs.forEach(({ rig, baseYaw, isFoldable }, idx) => {
         const offset = idx - trackCursor;
         const absOff = Math.abs(offset);
 
@@ -226,20 +226,21 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
           bestSpot = idx;
         }
 
-        const visible = absOff < 1.12;
+        const visible = absOff < 0.95;
         rig.root.visible = visible;
         if (!visible) return;
 
-        const focus = Math.exp(-absOff * absOff * 2.4);
-        const arcAngle = THREE.MathUtils.clamp(offset * 0.95, -Math.PI * 0.48, Math.PI * 0.48);
-        const x = Math.sin(arcAngle) * (desktop ? 2.42 : 1.38);
-        const z = THREE.MathUtils.lerp(-0.65 - absOff * 1.05, 1.22, focus);
-        const y = THREE.MathUtils.lerp(-0.1, 0.06, focus);
+        const focus = Math.exp(-absOff * absOff * 2.5);
+        const arcAngle = THREE.MathUtils.clamp(offset * 0.98, -Math.PI * 0.48, Math.PI * 0.48);
+        const x = Math.sin(arcAngle) * (desktop ? 2.85 : 1.48);
+        const z = THREE.MathUtils.lerp(-0.9 - absOff * 1.15, 1.15, focus);
+        const y = THREE.MathUtils.lerp(-0.1, isFoldable && desktop ? -0.08 : 0.04, focus);
 
         rig.root.position.set(x, y, z);
 
-        const targetScale = THREE.MathUtils.lerp(desktop ? 0.7 : 0.46, desktop ? 1.14 : 0.78, focus);
-        rig.root.scale.setScalar(targetScale);
+        const baseTargetScale = THREE.MathUtils.lerp(desktop ? 0.66 : 0.36, desktop ? 1.04 : 0.62, focus);
+        const foldAdjust = isFoldable ? (desktop ? 0.88 : 0.86) : 1.0;
+        rig.root.scale.setScalar(baseTargetScale * foldAdjust);
 
         // Smooth 3/4 gallery sweep around showcase front/back (never edge-on slicing!)
         rig.root.rotation.y = baseYaw - offset * 0.42 + Math.sin(p * Math.PI * 2 + idx * 0.5) * 0.16;
@@ -262,9 +263,9 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
         camera.updateProjectionMatrix();
       }
       camera.position.z = desktop
-        ? THREE.MathUtils.lerp(9.15, 8.45, Math.sin(p * Math.PI) * 0.5 + enter * 0.5)
-        : 11.4;
-      camera.lookAt(desktop ? 0.22 : 0, desktop ? -0.04 : -0.25, 0);
+        ? THREE.MathUtils.lerp(9.65, 9.05, Math.sin(p * Math.PI) * 0.5 + enter * 0.5)
+        : 12.6;
+      camera.lookAt(desktop ? 0.2 : 0, desktop ? -0.06 : -0.34, 0);
 
       renderer.render(scene, camera);
 
@@ -394,24 +395,24 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
           aria-label="5-Brand Linear 3D Glass Parade Stage"
         />
 
-        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-6 pb-10 pt-24 md:px-10">
+        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-5 pb-6 pt-20 sm:px-6 sm:pb-10 sm:pt-24 md:px-10">
           {/* Left Editorial Column (Minimal & High-Readability) */}
           <div className="max-w-lg">
             <div key={chapter.id} className="animate-chapter-in">
-              <div className="studio-pill mb-4 inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 bg-white/[0.05] px-4 py-1.5 text-xs font-medium tracking-widest text-[#F5E1A4]">
+              <div className="studio-pill mb-2.5 inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 bg-white/[0.05] px-3.5 py-1 text-[11px] font-medium tracking-widest text-[#F5E1A4] sm:mb-4 sm:px-4 sm:py-1.5 sm:text-xs">
                 <Sparkles className="h-3.5 w-3.5 text-[#E6C67D]" />
                 <span>{chapter.badge}</span>
               </div>
-              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 <span className="titanium-text">{chapter.title}</span>
               </h1>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-zinc-200">
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-200 sm:mt-4 sm:text-base">
                 {chapter.subtitle}
               </p>
             </div>
 
             {/* Interactive Chapter Progress Pills */}
-            <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-2">
+            <div className="pointer-events-auto mt-3.5 flex flex-wrap items-center gap-2 sm:mt-6">
               {CHAPTERS.map((ch, idx) => {
                 const isActive = idx === activeChapter;
                 return (

@@ -820,22 +820,23 @@ export function App() {
         </Suspense>
       </main>
 
-      {/* #47 Floating Smooth Orbital Scroll-to-Top Return Button (visible after scrolling) */}
+      {/* #47 Floating Smooth Orbital Scroll-to-Top Return Button (compact icon on mobile so controls aren't covered) */}
       <button
         type="button"
         onClick={() => {
           soundEngine.playPortalWhoosh();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        aria-label="Scroll to top"
         aria-hidden={!showScrollTop}
         tabIndex={showScrollTop ? 0 : -1}
-        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#E6C67D]/45 bg-[#060508]/90 px-3.5 py-2 font-mono text-[10px] text-[#F5E1A4] shadow-[0_0_24px_-4px_rgba(230,198,125,0.45)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-[#E6C67D]/20 ${
-          showScrollTop ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+        className={`fixed bottom-3 right-3 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6C67D]/45 bg-[#060508]/90 font-mono text-[10px] text-[#F5E1A4] shadow-[0_0_24px_-4px_rgba(230,198,125,0.45)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:bg-[#E6C67D]/20 sm:bottom-4 sm:right-4 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2 ${
+          showScrollTop ? 'pointer-events-auto translate-y-0 opacity-90 sm:opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
         }`}
         title="Return to NIKZ 2027 Maison Atelier"
       >
         <ArrowUp className="h-3.5 w-3.5" />
-        <span>TOP</span>
+        <span className="hidden sm:inline">TOP</span>
       </button>
 
       <footer className="relative z-10 border-t border-[#E6C67D]/20 pb-20 pt-10 text-center text-xs text-zinc-400 sm:py-10">

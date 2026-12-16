@@ -470,7 +470,7 @@ export const IndiaPathDrawTimeline: React.FC = () => {
   ];
 
   return (
-    <div className="svg-timeline-section relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
+    <div className="svg-timeline-section relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-16 lg:px-10">
       <div className="mb-4 flex items-center justify-between text-xs font-mono tracking-widest text-zinc-400">
         <span>THREE-YEAR TRAJECTORY</span>
         <span className="text-[#E6C67D]">2024 – 2026</span>

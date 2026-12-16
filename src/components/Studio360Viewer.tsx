@@ -55,6 +55,9 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
+  const dualModeRef = useRef(dualMode);
+  const foldCompareRef = useRef(false);
+  dualModeRef.current = dualMode;
   const sceneRef = useRef<THREE.Scene | null>(null);
   const phonesGroupRef = useRef<THREE.Group | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -216,9 +219,21 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
+        const aspect = container.clientWidth / container.clientHeight;
+        camera.aspect = aspect;
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
+        if (dualModeRef.current) {
+          const isNarrow = container.clientWidth < 640;
+          const baseDist = isNarrow
+            ? foldCompareRef.current
+              ? 13.6
+              : 11.4
+            : foldCompareRef.current
+            ? 10.6
+            : 8.2;
+          camera.position.z = Math.max(baseDist, camera.position.z);
+        }
       });
     };
     const ro = new ResizeObserver(handleResize);
@@ -263,14 +278,26 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
       secondaryRigRef.current = null;
     }
 
-    const hasFoldable =
-      primaryPhone.foldableType !== 'slab' || (dualMode && comparePhone.foldableType !== 'slab');
+    const primaryFold = primaryPhone.foldableType !== 'slab';
+    const compareFold = comparePhone.foldableType !== 'slab';
+    const hasFoldable = primaryFold || (dualMode && compareFold);
+    foldCompareRef.current = hasFoldable;
+
+    const isNarrowViewport = (mountRef.current?.clientWidth ?? 800) < 640;
     const customGlbUrl = customGlbUrls[primaryPhone.id];
     const primaryRig = buildFlagshipPhoneModel(primaryPhone, finishIndex);
     primaryRigRef.current = primaryRig;
     if (dualMode) {
-      primaryRig.root.position.set(hasFoldable ? -1.72 : -1.5, 0, 0);
-      if (hasFoldable) primaryRig.root.scale.setScalar(0.86);
+      const leftScale = isNarrowViewport ? (primaryFold ? 0.62 : 0.72) : primaryFold ? 0.8 : 0.96;
+      const leftX = isNarrowViewport
+        ? primaryFold && !compareFold
+          ? -1.1
+          : -1.18
+        : primaryFold && !compareFold
+        ? -1.36
+        : -1.62;
+      primaryRig.root.position.set(leftX, 0, 0);
+      primaryRig.root.scale.setScalar(leftScale);
     }
     phonesGroup.add(primaryRig.root);
 
@@ -319,11 +346,20 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     let secondaryRig: BuiltPhoneRig | null = null;
     if (dualMode) {
       secondaryRig = buildFlagshipPhoneModel(comparePhone, compareFinishIndex);
-      secondaryRig.root.position.set(hasFoldable ? 1.72 : 1.5, 0, 0);
-      if (hasFoldable) secondaryRig.root.scale.setScalar(0.86);
+      const rightScale = isNarrowViewport ? (compareFold ? 0.62 : 0.72) : compareFold ? 0.8 : 0.94;
+      const rightX = isNarrowViewport
+        ? primaryFold && !compareFold
+          ? 1.32
+          : 1.18
+        : primaryFold && !compareFold
+        ? 1.66
+        : 1.56;
+      secondaryRig.root.position.set(rightX, 0, 0);
+      secondaryRig.root.scale.setScalar(rightScale);
       secondaryRigRef.current = secondaryRig;
       phonesGroup.add(secondaryRig.root);
-      camera.position.set(0, 0.25, hasFoldable ? 10.2 : 7.9);
+      const dualZ = isNarrowViewport ? (hasFoldable ? 13.6 : 11.4) : hasFoldable ? 10.6 : 8.2;
+      camera.position.set(0, 0.22, dualZ);
       controlsRef.current?.target.set(0, 0, 0);
       controlsRef.current?.update();
     } else if (camera.position.z > 6.9) {
@@ -387,7 +423,16 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     if (!cam || !ctrl) return;
     setAutoRotate(false);
     const rad = THREE.MathUtils.degToRad(normDeg);
-    const radius = dualMode ? 7.6 : 6.45;
+    const isNarrow = (mountRef.current?.clientWidth ?? 800) < 640;
+    const radius = dualMode
+      ? isNarrow
+        ? isFoldableActive
+          ? 13.6
+          : 11.4
+        : isFoldableActive
+        ? 10.6
+        : 8.2
+      : 6.2;
     cam.position.set(Math.sin(rad) * radius, 0.25, Math.cos(rad) * radius);
     ctrl.target.set(0, 0, 0);
     ctrl.update();
@@ -454,7 +499,16 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     if (!cam || !ctrl) return;
     setAutoRotate(false);
 
-    const dist = dualMode ? (isFoldableActive ? 10.2 : 7.9) : 6.2;
+    const isNarrow = (mountRef.current?.clientWidth ?? 800) < 640;
+    const dist = dualMode
+      ? isNarrow
+        ? isFoldableActive
+          ? 13.6
+          : 11.4
+        : isFoldableActive
+        ? 10.6
+        : 8.2
+      : 6.2;
     if (preset === 'hero') cam.position.set(2.3, 0.45, dist);
     if (preset === 'front') cam.position.set(0, 0, dist);
     if (preset === 'rear') cam.position.set(0, 0.08, -dist);
@@ -481,7 +535,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
     (dualMode && comparePhone.foldableType !== 'slab');
 
   return (
-    <section ref={sectionRef} id="studio-360" className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10">
+    <section ref={sectionRef} id="studio-360" className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-10">
       <div className="scroll-reveal mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="cyber-badge inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-mono text-[#F5E1A4]">
@@ -636,31 +690,31 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setAutoRotate((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
               >
-                {autoRotate ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                {autoRotate ? <Pause className="h-3 w-3 shrink-0" /> : <Play className="h-3 w-3 shrink-0" />}
                 {autoRotate ? 'Auto-360° On' : 'Auto-360° Off'}
               </button>
               <button
                 onClick={() => setWireframe((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                   wireframe
                     ? 'border-sky-400 bg-sky-500/20 text-sky-300'
                     : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
                 }`}
               >
-                <Layers className="h-3 w-3" />
+                <Layers className="h-3 w-3 shrink-0" />
                 CAD Mesh
               </button>
               <button
                 onClick={capture4KScreenshot}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
                 title="Download studio render PNG"
               >
-                <Camera className="h-3 w-3" />
+                <Camera className="h-3 w-3 shrink-0" />
                 Snapshot
               </button>
             </div>
@@ -719,30 +773,34 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
 
                   {showPhotoView && (
                     <div
-                      className="flex h-full min-h-[440px] w-full select-none flex-col items-center justify-between bg-black p-6 cursor-ew-resize"
-                      onMouseDown={(e) => {
+                      className="flex h-full min-h-[440px] w-full select-none flex-col items-center justify-between bg-black p-4 touch-pan-y cursor-ew-resize sm:p-6"
+                      onPointerDown={(e) => {
                         dragStartXRef.current = e.clientX;
                         setAutoRotate(false);
                       }}
-                      onMouseMove={(e) => {
+                      onPointerMove={(e) => {
                         if (dragStartXRef.current === null) return;
                         const dx = e.clientX - dragStartXRef.current;
                         dragStartXRef.current = e.clientX;
                         setShowStudioSheet(false);
                         setTurntableDeg((prev) => ((prev + Math.round(dx * 0.65)) % 360 + 360) % 360);
                       }}
-                      onMouseUp={() => {
+                      onPointerUp={() => {
                         dragStartXRef.current = null;
                       }}
-                      onMouseLeave={() => {
+                      onPointerCancel={() => {
+                        dragStartXRef.current = null;
+                      }}
+                      onPointerLeave={() => {
                         dragStartXRef.current = null;
                       }}
                     >
-                      <div className="flex w-full items-center justify-between text-xs font-mono text-zinc-400">
+                      <div className="flex w-full flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-400 sm:text-xs">
                         <span className="text-amber-300">
-                          {customFrames?.length ? 'IMPORTED REAL 360° PHOTOS' : 'STUDIO PHOTO VIEW'} • {activeLabel}
+                          {customFrames?.length ? 'REAL 360° PHOTOS' : 'STUDIO PHOTO VIEW'} • {activeLabel}
                         </span>
-                        <span>DRAG LEFT / RIGHT FOR SMOOTH 360° SPIN</span>
+                        <span className="hidden sm:inline">DRAG LEFT / RIGHT FOR 360° SPIN</span>
+                        <span className="sm:hidden">SWIPE TO ROTATE</span>
                       </div>
 
                       <div

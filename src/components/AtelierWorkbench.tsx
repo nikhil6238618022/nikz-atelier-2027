@@ -89,6 +89,15 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
   const [apiConnected, setApiConnected] = useState(false);
   const [issuedCount, setIssuedCount] = useState(0);
   const [issuedPass, setIssuedPass] = useState<{ code: string; guestName: string; preferredHouse: BrandName } | null>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Battle & Charge Race state
   const [fighterAId, setFighterAId] = useState('galaxy-s26-ultra');
@@ -515,12 +524,12 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
 
               {/* Charging Efficiency Profile inline */}
               <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
-                    <BatteryCharging className="h-4 w-4 text-emerald-400" />
-                    0→100% Charging Efficiency ({raceMinute} min)
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-white sm:text-sm">
+                    <BatteryCharging className="h-4 w-4 shrink-0 text-emerald-400" />
+                    0→100% Charging ({raceMinute}m)
                   </span>
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -560,16 +569,20 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-6">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#E6C67D]/40 bg-[#E6C67D]/10 px-4 py-1 text-sm font-semibold text-[#F5E1A4]">
-                  <Trophy className="h-4 w-4" />
-                  Recommended Selection: {battleData.winner}
+            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-4 sm:p-6 lg:col-span-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 rounded-xl border border-[#E6C67D]/40 bg-[#E6C67D]/10 px-3 py-1.5 text-xs font-semibold text-[#F5E1A4] sm:rounded-full sm:px-4 sm:py-1 sm:text-sm">
+                  <Trophy className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <span>
+                    <span className="sm:hidden">Winner: </span>
+                    <span className="hidden sm:inline">Recommended Selection: </span>
+                    {battleData.winner}
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => onToggleVault(fighterA.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-200 hover:border-[#E6C67D]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-200 hover:border-[#E6C67D]"
                 >
                   <Bookmark className="h-3.5 w-3.5 text-[#E6C67D]" />
                   {savedIds.includes(fighterA.id) ? 'Saved' : 'Save'}
@@ -577,9 +590,9 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={battleData.rows}>
+                  <RadarChart data={battleData.rows} outerRadius={isMobile ? '62%' : '76%'}>
                     <PolarGrid stroke="rgba(255,255,255,0.12)" />
-                    <PolarAngleAxis dataKey="stat" tick={{ fill: '#e2e8f0', fontSize: 12 }} />
+                    <PolarAngleAxis dataKey="stat" tick={{ fill: '#e2e8f0', fontSize: isMobile ? 10 : 12 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
                     <Radar name={fighterA.modelName} dataKey="A" stroke="#E6C67D" fill="#E6C67D" fillOpacity={0.35} />
                     <Radar name={fighterB.modelName} dataKey="B" stroke="#34D399" fill="#34D399" fillOpacity={0.28} />
@@ -602,13 +615,13 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
         {/* TAB 3: CAMERA ZOOM & INDIA EMI CALCULATOR */}
         {tab === 'camera_emi' && (
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-6">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 rounded-2xl border border-white/10 bg-black/40 p-4 sm:p-6 lg:col-span-6">
+              <div className="flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
                 <span className="text-base font-semibold text-white">Optical Magnification Study</span>
                 <select
                   value={camPhoneId}
                   onChange={(e) => setCamPhoneId(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-[#08070B] px-3 py-1.5 text-sm text-white"
+                  className="w-full rounded-xl border border-white/15 bg-[#08070B] px-3 py-1.5 text-sm text-white sm:w-auto"
                 >
                   {FLAGSHIP_PHONES.map((p) => (
                     <option key={p.id} value={p.id}>{p.modelName}</option>
