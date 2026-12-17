@@ -667,8 +667,8 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
       </div>
 
       <div className="studio-deck-sync scroll-reveal grid gap-6 lg:grid-cols-12">
-        <div className="studio-panel relative flex min-h-[540px] flex-col overflow-hidden rounded-3xl lg:col-span-8 lg:min-h-[640px]">
-          <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-black/30 px-4 py-3 backdrop-blur-md">
+        <div className="studio-panel relative flex min-h-[540px] flex-col overflow-hidden rounded-[32px] lg:col-span-8 lg:min-h-[640px]">
+          <div className="z-10 mx-2.5 mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 backdrop-blur-2xl sm:mx-3 sm:mt-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
@@ -720,7 +720,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             </div>
           </div>
 
-          <div className="relative flex-1 bg-black">
+          <div className="relative flex-1 bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.09),rgba(5,7,14,0.88)_70%)]">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.08),transparent_60%)]" />
             {(() => {
               const customFrames = customPhotoFrames[primaryPhone.id];
@@ -898,7 +898,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             ) : null}
           </div>
 
-          <div className="grid select-none gap-4 border-t border-white/10 bg-black/40 px-5 py-3.5 sm:grid-cols-3">
+          <div className="grid select-none gap-4 border-t border-white/15 bg-white/[0.045] px-5 py-3.5 backdrop-blur-2xl sm:grid-cols-3">
             <div>
               <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
                 <span className="flex items-center gap-1.5">
@@ -960,7 +960,7 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
           </div>
         </div>
 
-        <div className="studio-panel flex flex-col justify-between rounded-3xl p-6 lg:col-span-4">
+        <div className="studio-panel flex flex-col justify-between rounded-[32px] p-6 lg:col-span-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-mono font-semibold text-white">
@@ -1056,13 +1056,13 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             )}
 
             <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="spatial-subcard rounded-2xl p-3">
                 <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-400">
                   <Cpu className="h-3 w-3 text-sky-400" /> CHIPSET
                 </div>
                 <div className="mt-1 text-xs font-semibold text-white">{primaryPhone.chipset}</div>
               </div>
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="spatial-subcard rounded-2xl p-3">
                 <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-400">
                   <Zap className="h-3 w-3 text-amber-400" /> GEEKBENCH 6
                 </div>
@@ -1070,13 +1070,13 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
                   {primaryPhone.geekbench6Multi.toLocaleString()} Multi
                 </div>
               </div>
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="spatial-subcard rounded-2xl p-3">
                 <div className="text-[10px] font-mono text-zinc-400">DISPLAY & HZ</div>
                 <div className="mt-1 text-xs font-semibold text-white">
                   {primaryPhone.displayInches}" • {primaryPhone.refreshRateHz}Hz
                 </div>
               </div>
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="spatial-subcard rounded-2xl p-3">
                 <div className="text-[10px] font-mono text-zinc-400">BATTERY / CHARGE</div>
                 <div className="mt-1 text-xs font-semibold text-white">
                   {primaryPhone.batteryMah} mAh • {primaryPhone.wiredChargingW}W

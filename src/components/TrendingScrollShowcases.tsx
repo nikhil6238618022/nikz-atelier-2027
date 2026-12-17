@@ -124,7 +124,7 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
     };
     resize();
 
-    const palette = ['#E6C67D', '#FFF7DF', '#D4AF37', '#F5E1A4', '#C0A060'];
+    const palette = ['#E6C67D', '#FFF7DF', '#93C5FD', '#F5E1A4', '#E2E8F0'];
 
     // Volumetric diagonal champagne-gold & silk-ivory light beams
     const beams: BeamRay[] = Array.from({ length: 4 }, (_, i) => ({
@@ -204,9 +204,9 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
         });
       }
 
-      // Clean Velvet Obsidian Noir clear
+      // Deep Spatial Obsidian-Sapphire Atmospheric Void clear
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#040406';
+      ctx.fillStyle = '#05070e';
       ctx.fillRect(0, 0, width, height);
 
       ctx.globalCompositeOperation = 'lighter';
@@ -329,7 +329,7 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
         if ((e.target as HTMLElement).closest('button, a')) return;
         triggerChromaticFlare(true, 1.0);
       }}
-      className="nikz-aperture-pin relative flex min-h-screen w-full items-center justify-center overflow-hidden border-b border-[#E6C67D]/15 bg-[#040406] pt-16"
+      className="nikz-aperture-pin relative flex min-h-screen w-full items-center justify-center overflow-hidden border-b border-white/10 bg-[#05070e] pt-20 pb-8"
     >
       {/* Live 60fps Volumetric Luxury Champagne-Gold Light Beams Canvas (Zero Circles) */}
       <canvas
@@ -340,23 +340,44 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
       {/* Sweeping Specular Light Scan Bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-transparent via-[#E6C67D]/[0.07] to-transparent animate-scan-sweep" />
 
-      {/* Floating 3D Translucent Liquid Glass Panes (Part Widely in Depth on Scroll!) */}
+      {/* Floating 3D Translucent Spatial Satellite Panes (Non-overlapping perimeter depth anchors) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="glass-pane-tl liquid-glass-pane absolute left-[4%] top-[18%] hidden h-44 w-72 rounded-3xl opacity-75 lg:block" />
-        <div className="glass-pane-tr liquid-glass-pane absolute right-[5%] top-[16%] hidden h-52 w-80 rounded-3xl opacity-70 lg:block" />
-        <div className="glass-pane-bl liquid-glass-pane absolute bottom-[12%] left-[7%] hidden h-36 w-64 rounded-3xl opacity-65 lg:block" />
-        <div className="glass-pane-br liquid-glass-pane absolute bottom-[11%] right-[6%] hidden h-40 w-72 rounded-3xl opacity-70 lg:block" />
+        <div className="glass-pane-tl liquid-glass-pane absolute left-[2%] top-[14%] hidden h-36 w-56 flex-col justify-between rounded-[26px] p-4 opacity-80 xl:flex 2xl:left-[4%] 2xl:w-64">
+          <div className="flex items-center justify-between font-mono text-[10px] tracking-widest text-[#93C5FD]">
+            <span>LAYER 01 • OPTICS</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#93C5FD]" />
+          </div>
+          <div className="font-display text-lg text-white">200MP Periscope Glass</div>
+          <div className="h-1 w-14 rounded-full bg-white/25" />
+        </div>
+        <div className="glass-pane-tr liquid-glass-pane absolute right-[2%] top-[14%] hidden h-36 w-56 flex-col justify-between rounded-[26px] p-4 opacity-75 xl:flex 2xl:right-[4%] 2xl:w-64">
+          <div className="flex items-center justify-between font-mono text-[10px] tracking-widest text-[#F5E1A4]">
+            <span>LAYER 02 • SILICON</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E6C67D]" />
+          </div>
+          <div className="font-display text-lg text-white">2nm Neural Compute</div>
+          <div className="h-1 w-14 rounded-full bg-white/25" />
+        </div>
+        <div className="glass-pane-bl liquid-glass-pane absolute bottom-[7%] left-[2%] hidden h-32 w-56 flex-col justify-between rounded-[24px] p-4 opacity-70 xl:flex 2xl:left-[4%] 2xl:w-64">
+          <div className="font-mono text-[10px] tracking-widest text-zinc-400">LAYER 03 • CHASSIS</div>
+          <div className="font-display text-base text-zinc-100">Aerospace Grade-5 Titanium</div>
+        </div>
+        <div className="glass-pane-br liquid-glass-pane absolute bottom-[7%] right-[2%] hidden h-32 w-56 flex-col justify-between rounded-[24px] p-4 opacity-75 xl:flex 2xl:right-[4%] 2xl:w-64">
+          <div className="font-mono text-[10px] tracking-widest text-[#E6C67D]">LAYER 04 • RESERVE</div>
+          <div className="font-display text-base text-zinc-100">Up to 7,300mAh Endurance</div>
+        </div>
 
-        {/* Horizontal Engraved Champagne-Gold Horizon Laser Beams */}
-        <div className="glass-beam-top absolute left-0 right-0 top-[21%] h-px bg-gradient-to-r from-transparent via-[#E6C67D]/55 to-transparent" />
-        <div className="glass-beam-bot absolute bottom-[16%] left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FFF7DF]/40 to-transparent" />
+        {/* Horizontal Engraved Spatial Horizon Laser Beams */}
+        <div className="glass-beam-top absolute left-0 right-0 top-[21%] h-px bg-gradient-to-r from-transparent via-[#93C5FD]/40 to-transparent" />
+        <div className="glass-beam-bot absolute bottom-[16%] left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#E6C67D]/40 to-transparent" />
       </div>
 
-      {/* Center Smoked Luxury Salon Card (Spacious & Uncluttered) */}
-      <div
-        ref={stageTiltRef}
-        className="nikz-core-zoom liquid-glass-pane relative z-20 mx-4 flex max-w-3xl flex-col items-center rounded-[32px] px-7 py-10 text-center transition-transform duration-150 ease-out sm:px-14 sm:py-12"
-      >
+      {/* Primary Spatial Computing Hero Window + Bottom Window Grab Handle */}
+      <div className="relative z-20 mx-4 flex flex-col items-center">
+        <div
+          ref={stageTiltRef}
+          className="nikz-core-zoom liquid-glass-pane relative flex max-w-2xl flex-col items-center rounded-[34px] px-6 py-8 text-center transition-transform duration-150 ease-out sm:px-12 sm:py-10"
+        >
         <div className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E6C67D] to-transparent" />
         <div className="pointer-events-none absolute inset-x-16 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#F5E1A4]/60 to-transparent" />
 
@@ -437,6 +458,10 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
             <Rotate3d className="h-3.5 w-3.5 text-[#E6C67D]" />
             Private Viewing
           </a>
+        </div>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <div className="spatial-grab-bar" />
         </div>
       </div>
     </section>

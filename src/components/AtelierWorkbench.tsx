@@ -337,8 +337,8 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
         </button>
       </div>
 
-      {/* 4 Clean, Readable Tabs */}
-      <div className="lux-workbench-tabs mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Spatial Segmented Navigation Bar */}
+      <div className="lux-workbench-tabs studio-pill mb-8 grid gap-2 rounded-3xl p-2 sm:grid-cols-2 lg:grid-cols-4 lg:rounded-full">
         {TABS.map((item, idx) => {
           const active = tab === item.id;
           return (
@@ -349,25 +349,25 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
                 soundEngine.playBrandSelect(idx);
                 setTab(item.id);
               }}
-              className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
+              className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition lg:rounded-full ${
                 active
-                  ? 'border-[#E6C67D]/70 bg-[#E6C67D]/15 shadow-[0_0_26px_-6px_rgba(230,198,125,0.45)]'
-                  : 'border-white/10 bg-white/[0.03] hover:border-[#E6C67D]/40'
+                  ? 'border border-white/30 bg-white/15 shadow-[0_8px_24px_-6px_rgba(230,198,125,0.4),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'border border-transparent bg-transparent hover:bg-white/[0.06]'
               }`}
             >
               {item.icon}
-              <span className="font-display text-lg font-bold text-white">{item.label}</span>
+              <span className="font-display text-base font-bold text-white sm:text-lg">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main Clean Stage */}
-      <div className="lux-workbench-stage liquid-glass-pane rounded-3xl p-6 sm:p-8">
+      {/* Main Spatial Glass Workbench Window */}
+      <div className="lux-workbench-stage liquid-glass-pane rounded-[32px] p-5 sm:p-8">
         {/* TAB 1: LAUNCH 2027, VIP PASS & FAN POLL */}
         {tab === 'launch' && (
           <div className="lux-countdown-stage grid gap-6 lg:grid-cols-12">
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-5">
+            <div className="spatial-subcard rounded-[26px] p-6 lg:col-span-5">
               <div className="text-sm font-semibold text-[#E6C67D]">Global Allocation • January 1, 2027</div>
               <div className="mt-4 grid grid-cols-4 gap-3 text-center">
                 {[
@@ -394,7 +394,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </button>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-4">
+            <div className="spatial-subcard rounded-[26px] p-6 lg:col-span-4">
               <div className="text-sm font-semibold text-[#F5E1A4]">Request Private Invitation</div>
               <input
                 value={vipName}
@@ -447,7 +447,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-3">
+            <div className="spatial-subcard rounded-[26px] p-6 lg:col-span-3">
               <div className="text-sm font-semibold text-[#E6C67D]">Collector Preference ({totalVotes})</div>
               <div className="mt-4 space-y-3">
                 {(['Apple', 'Samsung', 'OnePlus', 'Vivo', 'Motorola'] as BrandName[]).map((b, idx) => {
@@ -523,7 +523,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
 
               {/* Charging Efficiency Profile inline */}
-              <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
+              <div className="spatial-subcard rounded-[24px] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold text-white sm:text-sm">
                     <BatteryCharging className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -569,7 +569,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-4 sm:p-6 lg:col-span-6">
+            <div className="spatial-subcard flex flex-col justify-between rounded-[26px] p-4 sm:p-6 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 rounded-xl border border-[#E6C67D]/40 bg-[#E6C67D]/10 px-3 py-1.5 text-xs font-semibold text-[#F5E1A4] sm:rounded-full sm:px-4 sm:py-1 sm:text-sm">
                   <Trophy className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
@@ -615,7 +615,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
         {/* TAB 3: CAMERA ZOOM & INDIA EMI CALCULATOR */}
         {tab === 'camera_emi' && (
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-white/10 bg-black/40 p-4 sm:p-6 lg:col-span-6">
+            <div className="spatial-subcard space-y-4 rounded-[26px] p-4 sm:p-6 lg:col-span-6">
               <div className="flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
                 <span className="text-base font-semibold text-white">Optical Magnification Study</span>
                 <select
@@ -673,7 +673,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-6">
+            <div className="spatial-subcard flex flex-col justify-between rounded-[26px] p-6 lg:col-span-6">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-2 text-base font-semibold text-white">
@@ -750,7 +750,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 {finderMatches.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 p-4">
+                  <div key={p.id} className="spatial-subcard flex items-center justify-between rounded-[22px] p-4">
                     <div>
                       <div className="font-display text-base font-bold text-white">
                         {p.modelName.toLowerCase().includes(p.brand.toLowerCase()) ? p.modelName : `${p.brand} ${p.modelName}`}
@@ -772,7 +772,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-6 lg:col-span-4">
+            <div className="spatial-subcard flex flex-col justify-between rounded-[26px] p-6 lg:col-span-4">
               <div>
                 <div className="text-sm font-semibold text-white">Executive Briefing Dossier</div>
                 <p className="mt-2 text-sm text-zinc-400">
@@ -793,6 +793,9 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
             </div>
           </div>
         )}
+      </div>
+      <div className="mt-4 flex justify-center">
+        <div className="spatial-grab-bar" />
       </div>
     </section>
   );

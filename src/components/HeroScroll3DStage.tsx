@@ -157,7 +157,20 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
     const floorRing = new THREE.Mesh(ringGeo, ringMat);
     floorRing.rotation.x = -Math.PI / 2;
     floorRing.position.set(0.1, -1.615, 0.85);
-    paradeGroup.add(floorHalo, floorRing);
+    const outerSpatialGeo = new THREE.RingGeometry(1.78, 1.795, 72);
+    const outerSpatialMat = new THREE.MeshBasicMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    disposableGeos.push(outerSpatialGeo);
+    disposableMats.push(outerSpatialMat);
+    const outerSpatialRing = new THREE.Mesh(outerSpatialGeo, outerSpatialMat);
+    outerSpatialRing.rotation.x = -Math.PI / 2;
+    outerSpatialRing.position.set(0.1, -1.625, 0.85);
+    paradeGroup.add(floorHalo, floorRing, outerSpatialRing);
 
     const rigs: { rig: BuiltPhoneRig; baseYaw: number; isFoldable: boolean }[] = [];
     HERO_BRANDS.forEach(({ id }, idx) => {
@@ -395,11 +408,11 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
           aria-label="5-Brand Linear 3D Glass Parade Stage"
         />
 
-        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-5 pb-6 pt-20 sm:px-6 sm:pb-10 sm:pt-24 md:px-10">
-          {/* Left Editorial Column (Minimal & High-Readability) */}
-          <div className="max-w-lg">
+        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-6 pt-20 sm:px-6 sm:pb-10 sm:pt-24 md:px-10">
+          {/* Left Floating Spatial HUD Window */}
+          <div className="max-w-lg rounded-[28px] border border-white/15 bg-white/[0.045] p-4 backdrop-blur-xl shadow-[0_24px_60px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] sm:p-7">
             <div key={chapter.id} className="animate-chapter-in">
-              <div className="studio-pill mb-2.5 inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 bg-white/[0.05] px-3.5 py-1 text-[11px] font-medium tracking-widest text-[#F5E1A4] sm:mb-4 sm:px-4 sm:py-1.5 sm:text-xs">
+              <div className="studio-pill mb-2.5 inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 bg-white/[0.06] px-3.5 py-1 text-[11px] font-medium tracking-widest text-[#F5E1A4] sm:mb-4 sm:px-4 sm:py-1.5 sm:text-xs">
                 <Sparkles className="h-3.5 w-3.5 text-[#E6C67D]" />
                 <span>{chapter.badge}</span>
               </div>
@@ -422,8 +435,8 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
                     onClick={() => scrollToChapter(idx)}
                     className={`rounded-full px-3.5 py-1 font-mono text-xs tracking-wider transition ${
                       isActive
-                        ? 'border border-[#E6C67D]/70 bg-[#E6C67D]/20 text-[#FFF7DF]'
-                        : 'border border-white/15 bg-black/40 text-zinc-400 hover:border-[#E6C67D]/40 hover:text-zinc-200'
+                        ? 'border border-white/40 bg-white/15 text-[#FFF7DF] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
+                        : 'border border-white/15 bg-white/[0.04] text-zinc-400 hover:border-white/30 hover:text-zinc-200'
                     }`}
                   >
                     0{idx + 1}
@@ -444,19 +457,19 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                 <div
                   ref={pctBarRef}
-                  className="h-full origin-left rounded-full bg-gradient-to-r from-[#B8862D] via-[#FFF7DF] to-[#E6C67D] transition-transform duration-75"
+                  className="h-full origin-left rounded-full bg-gradient-to-r from-[#B8862D] via-[#FFF7DF] to-[#93C5FD] transition-transform duration-75"
                   style={{ transform: 'scaleX(0.04)' }}
                 />
               </div>
             </div>
           </div>
 
-          {/* Bottom Row: 2 Clean CTAs */}
-          <div className="pointer-events-auto flex flex-wrap items-center gap-3">
+          {/* Bottom Spatial Action Ornament Pill */}
+          <div className="pointer-events-auto inline-flex w-fit flex-wrap items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] p-1.5 backdrop-blur-2xl shadow-[0_18px_45px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] sm:gap-3">
             <a
               href="#studio-360"
               onClick={() => soundEngine.playPortalWhoosh()}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-6 py-2.5 text-sm font-bold text-zinc-950 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-5 py-2 text-xs font-bold text-zinc-950 transition hover:brightness-110 sm:px-6 sm:py-2.5 sm:text-sm"
             >
               <Rotate3d className="h-4 w-4" />
               Private 360° Studio
@@ -464,7 +477,7 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
             <button
               type="button"
               onClick={() => onSelectPhoneForStudio(activeHero.id, true)}
-              className="studio-pill inline-flex items-center gap-2 rounded-full border-[#E6C67D]/30 bg-white/[0.06] px-5 py-2.5 text-sm font-medium text-white transition hover:border-[#E6C67D]/60 hover:bg-white/15"
+              className="studio-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white transition hover:border-white/45 hover:bg-white/15 sm:px-5 sm:py-2.5 sm:text-sm"
             >
               <Columns2 className="h-4 w-4 text-[#E6C67D]" />
               Side-by-Side

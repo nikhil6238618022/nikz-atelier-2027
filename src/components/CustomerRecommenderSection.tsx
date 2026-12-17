@@ -103,7 +103,7 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
       </div>
 
       {/* Spotlight Side-by-Side Banner */}
-      <div className="duo-spotlight capsule-expand mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#E6C67D]/30 bg-gradient-to-r from-[#E6C67D]/10 via-[#15121B] to-[#08070B] p-6">
+      <div className="duo-spotlight liquid-glass-pane capsule-expand mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] p-6">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E6C67D]">
             <Sparkles className="h-3.5 w-3.5" /> PRIVATE COMPARISON STUDIO
@@ -121,8 +121,8 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
         </button>
       </div>
 
-      {/* Complete 43-SKU Dataset Explorer Table (Clean 6-Column Layout) */}
-      <div className="studio-panel sku-matrix-lift capsule-expand mt-12 rounded-3xl p-6 sm:p-7">
+      {/* Complete 43-SKU Dataset Explorer Table (Spatial Window) */}
+      <div className="studio-panel sku-matrix-lift capsule-expand mt-12 rounded-[32px] p-6 sm:p-7">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 className="font-display text-2xl font-bold text-white">

@@ -75,7 +75,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="liquid-glass-pane w-full max-w-2xl overflow-hidden rounded-3xl border border-[#E6C67D]/35 bg-[#060508]/95 shadow-[0_32px_90px_-16px_rgba(230,198,125,0.28)]"
+        className="liquid-glass-pane w-full max-w-2xl overflow-hidden rounded-[32px] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
@@ -245,7 +245,7 @@ export const FlagshipVaultDrawer: React.FC<VaultDrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Private Shortlist"
-        className="liquid-glass-pane flex h-full w-full max-w-md flex-col justify-between border-l border-white/15 bg-[#060911]/95 p-6 shadow-2xl"
+        className="liquid-glass-pane m-3 flex h-[calc(100%-1.5rem)] w-full max-w-md flex-col justify-between rounded-[32px] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-4">

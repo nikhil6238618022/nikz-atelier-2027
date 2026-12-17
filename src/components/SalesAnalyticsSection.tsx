@@ -198,7 +198,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
       {/* Charts Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Chart 1: Counterpoint/IDC Verified India Brand Share (2024 - 2026) */}
-        <div className="studio-panel chart-slide-left min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-5">
+        <div className="studio-panel chart-slide-left min-w-0 overflow-hidden rounded-[30px] p-5 sm:p-6 lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -300,7 +300,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
         </div>
 
         {/* Chart 2: Yearly Sales Momentum */}
-        <div className="studio-panel chart-slide-right min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-7">
+        <div className="studio-panel chart-slide-right min-w-0 overflow-hidden rounded-[30px] p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-xl font-bold text-white">
@@ -369,7 +369,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
 
       {/* Bottom Row: Geekbench 6 Performance Chart + Verified Counterpoint/IDC Timeline */}
       <div className="perspective-stage mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="studio-panel chart-bottom-left min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-6">
+        <div className="studio-panel chart-bottom-left min-w-0 overflow-hidden rounded-[30px] p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -437,7 +437,7 @@ export const SalesAnalyticsSection: React.FC<SalesAnalyticsSectionProps> = ({
           </div>
         </div>
 
-        <div className="studio-panel chart-bottom-right min-w-0 overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-6">
+        <div className="studio-panel chart-bottom-right min-w-0 overflow-hidden rounded-[30px] p-5 sm:p-6 lg:col-span-6">
           <h3 className="font-display text-xl font-bold text-white">
             Key Market Developments
           </h3>

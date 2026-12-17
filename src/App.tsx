@@ -180,10 +180,10 @@ export function App() {
         }
       );
 
-      // A02: Header Subtle Elevation on Scroll
+      // A02: Spatial Header Capsule Subtle Specular Lift on Scroll
       gsap.to('header', {
-        borderBottomColor: 'rgba(230, 198, 125, 0.36)',
-        backgroundColor: 'rgba(4, 4, 6, 0.94)',
+        borderColor: 'rgba(255, 255, 255, 0.28)',
+        backgroundColor: 'rgba(14, 18, 30, 0.72)',
         scrollTrigger: { trigger: document.documentElement, start: '80px top', end: '360px top', scrub: 0.5 },
       });
 
@@ -534,7 +534,7 @@ export function App() {
   }, []);
 
   return (
-    <div data-nikz-theme="atelier" className="relative min-h-screen overflow-x-clip bg-[#040507] text-zinc-100">
+    <div data-nikz-theme="atelier" className="relative min-h-screen overflow-x-clip bg-transparent text-zinc-100">
       {/* Interactive Feature #3: Prism Cursor Follow Beam */}
       {prismGlow && (
         <Suspense fallback={null}>
@@ -571,39 +571,39 @@ export function App() {
           />
         </Suspense>
       )}
-      {/* Haute Atelier NIKZ Header + Engraved Gold Scroll Progress Rail */}
-      <header className="fixed left-0 right-0 top-0 z-50 border-b border-[#E6C67D]/20 bg-[#040406]/92 backdrop-blur-md">
-        <div className="lux-top-hairline luxury-hairline w-full origin-center" />
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-10">
+      {/* Floating Spatial Glass Ornament Navbar */}
+      <header className="fixed inset-x-3 top-2.5 z-50 mx-auto max-w-7xl overflow-hidden rounded-full border border-white/20 bg-white/[0.065] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.34)] backdrop-blur-2xl sm:inset-x-6 sm:top-3">
+        <div className="lux-top-hairline luxury-hairline w-full origin-center opacity-70" />
+        <div className="mx-auto flex items-center justify-between gap-2 px-3 py-2 sm:px-5 sm:py-2">
           <a href="#nikz-aperture" className="shrink-0 transition hover:opacity-90">
-            <span className="hidden sm:inline-flex">
+            <span className="hidden xl:inline-flex">
               <NikzLogo size="md" showTagline />
             </span>
-            <span className="inline-flex sm:hidden">
+            <span className="inline-flex xl:hidden">
               <NikzLogo size="sm" showTagline={false} />
             </span>
           </a>
 
-          <nav className="hidden items-center gap-3.5 whitespace-nowrap font-modern text-sm font-medium text-zinc-300 lg:flex xl:gap-4">
-            <a href="#nikz-aperture" className="transition hover:text-[#E6C67D]">
+          <nav className="hidden items-center gap-0.5 whitespace-nowrap font-modern text-[13px] font-medium text-zinc-200 lg:flex">
+            <a href="#nikz-aperture" className="rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-[#FFF7DF]">
               Maison
             </a>
-            <a href="#scroll-stage" className="transition hover:text-white">
+            <a href="#scroll-stage" className="rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-white">
               Collection
             </a>
-            <a href="#studio-360" className="inline-flex items-center gap-1.5 transition hover:text-[#E6C67D]">
-              <Rotate3d className="h-4 w-4 shrink-0 text-[#E6C67D]" />
+            <a href="#studio-360" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-[#F5E1A4]">
+              <Rotate3d className="h-3.5 w-3.5 shrink-0 text-[#E6C67D]" />
               360° Studio
             </a>
-            <a href="#atelier-lab" className="inline-flex items-center gap-1.5 transition hover:text-[#F5E1A4]">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#E6C67D]" />
+            <a href="#atelier-lab" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-[#F5E1A4]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#E6C67D]" />
               Concierge
             </a>
-            <a href="#sales-analytics" className="inline-flex items-center gap-1.5 transition hover:text-[#F5E1A4]">
-              <TrendingUp className="h-4 w-4 shrink-0 text-[#E6C67D]" />
+            <a href="#sales-analytics" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-[#F5E1A4]">
+              <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#E6C67D]" />
               Market Data
             </a>
-            <a href="#recommender" className="transition hover:text-white">
+            <a href="#recommender" className="rounded-full px-2.5 py-1 transition hover:bg-white/10 hover:text-white">
               Archive
             </a>
           </nav>
@@ -636,7 +636,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setPrismGlow((g) => !g)}
-              className={`hidden shrink-0 rounded-full border px-2 py-1 font-mono text-[10px] transition xl:inline-flex ${
+              className={`hidden shrink-0 rounded-full border px-2 py-1 font-mono text-[10px] transition 2xl:inline-flex ${
                 prismGlow
                   ? 'border-[#E6C67D]/45 bg-[#E6C67D]/15 text-[#F5E1A4]'
                   : 'border-white/10 text-zinc-500'
@@ -649,7 +649,7 @@ export function App() {
               type="button"
               onClick={handleToggleSound}
               aria-label={soundOn ? 'Mute Atelier Audio' : 'Enable Atelier Audio'}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-wider transition ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 font-mono text-[10px] tracking-wider transition ${
                 soundOn
                   ? 'border-[#E6C67D]/45 bg-[#E6C67D]/10 text-[#F5E1A4] shadow-[0_0_16px_-4px_rgba(230,198,125,0.5)] hover:bg-[#E6C67D]/20'
                   : 'border-white/15 bg-white/5 text-zinc-400 hover:border-white/30 hover:text-white'
@@ -659,7 +659,7 @@ export function App() {
               {soundOn ? (
                 <>
                   <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#E6C67D]" />
-                  <span className="hidden sm:inline">AUDIO</span>
+                  <span className="hidden xl:inline">AUDIO</span>
                   <span className="flex h-2.5 items-end gap-[2px]">
                     <span className="h-full w-[2px] origin-bottom rounded-full bg-[#FFF7DF] animate-eq-1" />
                     <span className="h-full w-[2px] origin-bottom rounded-full bg-[#E6C67D] animate-eq-2" />
@@ -669,17 +669,17 @@ export function App() {
               ) : (
                 <>
                   <VolumeX className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                  <span className="hidden sm:inline">SILENT</span>
+                  <span className="hidden xl:inline">SILENT</span>
                 </>
               )}
             </button>
-            <span className="hidden w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-zinc-400 sm:inline">
+            <span className="hidden w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-zinc-400 xl:inline">
               <span ref={pageScrollBadgeRef} className="text-[#E6C67D]">0%</span>
             </span>
               <a
               href="#studio-360"
               onClick={() => soundEngine.playPortalWhoosh()}
-              className="shrink-0 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-2.5 py-1.5 font-modern text-[11px] font-bold text-zinc-950 shadow-[0_0_20px_-4px_rgba(230,198,125,0.6)] transition hover:scale-105 sm:px-3.5 sm:text-xs"
+              className="shrink-0 rounded-full bg-gradient-to-r from-[#FFF7DF] via-[#E6C67D] to-[#D4AF37] px-2.5 py-1.5 font-modern text-[11px] font-bold text-zinc-950 shadow-[0_0_20px_-4px_rgba(230,198,125,0.6)] transition hover:scale-105 sm:px-3 sm:text-xs"
             >
               <span className="sm:hidden">360°</span>
               <span className="hidden sm:inline">Private Viewing</span>
@@ -695,9 +695,9 @@ export function App() {
         </div>
       </header>
 
-      {/* Floating Telemetry Rail on Wide Screens Only (No Card Overlap at 1440px) */}
-      <aside className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-2.5 2xl:flex">
-        <div className="flex flex-col gap-2.5">
+      {/* Floating Spatial Depth Rail on Wide Screens Only */}
+      <aside className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-2 rounded-full border border-white/15 bg-white/[0.045] p-2.5 backdrop-blur-2xl shadow-[0_20px_48px_-12px_rgba(0,0,0,0.7)] 2xl:flex">
+        <div className="flex flex-col gap-2">
           {DOCK_SECTIONS.map((sec) => {
             const isActive = activeSection === sec.id;
             return (
@@ -706,25 +706,25 @@ export function App() {
                 href={`#${sec.id}`}
                 className={`group flex items-center justify-end gap-2 rounded-full px-2.5 py-1 text-[10px] font-mono transition ${
                   isActive
-                    ? 'border border-[#E6C67D]/55 bg-[#E6C67D]/15 text-[#F5E1A4] shadow-[0_0_20px_-6px_rgba(230,198,125,0.6)]'
-                    : 'border border-white/5 bg-black/50 text-zinc-500 hover:border-white/20 hover:text-zinc-200'
+                    ? 'border border-white/30 bg-white/15 text-[#FFF7DF] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
+                    : 'border border-transparent bg-white/[0.03] text-zinc-400 hover:border-white/15 hover:text-white'
                 }`}
               >
                 <span>{sec.num}</span>
                 <span className="hidden group-hover:inline">{sec.label}</span>
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isActive ? 'bg-[#E6C67D] shadow-[0_0_8px_#E6C67D]' : 'bg-zinc-600'
+                    isActive ? 'bg-[#E6C67D] shadow-[0_0_8px_#E6C67D]' : 'bg-zinc-500'
                   }`}
                 />
               </a>
             );
           })}
         </div>
-        <div className="h-36 w-[2px] overflow-hidden rounded-full bg-white/10">
+        <div className="h-36 w-[2px] overflow-hidden rounded-full bg-white/15">
           <div
             ref={railFillRef}
-            className="h-full w-full origin-top bg-gradient-to-b from-[#FFF7DF] via-[#E6C67D] to-[#B8862D]"
+            className="h-full w-full origin-top bg-gradient-to-b from-[#FFF7DF] via-[#E6C67D] to-[#93C5FD]"
             style={{ transform: 'scaleY(0)' }}
           />
         </div>
@@ -740,32 +740,32 @@ export function App() {
         {/* 2. 5-Brand 4K Scroll-Animated Hero Stage */}
         <HeroScroll3DStage onSelectPhoneForStudio={handleInspectPhone3D} />
 
-        {/* 3. Concise Dataset KPI Bar */}
-        <div className="kpi-strip relative border-y border-[#E6C67D]/15 bg-[#08070B]/80">
-          <div className="kpi-laser h-[1.5px] w-full origin-left bg-gradient-to-r from-[#B8862D] via-[#FFF7DF] to-[#E6C67D]" />
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-10">
-            <div className="kpi-col">
-              <div className="text-xs font-mono text-zinc-400">COLLECTION</div>
-              <div className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+        {/* 3. Spatial Floating KPI Glass Tiles */}
+        <div className="kpi-strip relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
+          <div className="kpi-laser mb-6 h-[1.5px] w-full origin-left bg-gradient-to-r from-transparent via-[#E6C67D]/70 to-transparent" />
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+            <div className="kpi-col studio-panel rounded-[26px] p-4 sm:p-5">
+              <div className="text-[11px] font-mono tracking-wider text-zinc-400">COLLECTION</div>
+              <div className="mt-1.5 font-display text-xl font-bold text-white sm:text-2xl">
                 <span className="kpi-count" data-target="23">23</span> Editions •{' '}
                 <span className="kpi-count" data-target="43">43</span> Configs
               </div>
             </div>
-            <div className="kpi-col">
-              <div className="text-xs font-mono text-zinc-400">INDIA VALUATION</div>
-              <div className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+            <div className="kpi-col studio-panel rounded-[26px] p-4 sm:p-5">
+              <div className="text-[11px] font-mono tracking-wider text-zinc-400">INDIA VALUATION</div>
+              <div className="mt-1.5 font-display text-xl font-bold text-white sm:text-2xl">
                 ₹54,999 – <span className="kpi-count" data-target="329900" data-prefix="₹">₹3,29,900</span>
               </div>
             </div>
-            <div className="kpi-col">
-              <div className="text-xs font-mono text-zinc-400">BENCHMARK</div>
-              <div className="mt-1 font-display text-2xl font-bold text-[#F5E1A4] sm:text-3xl">
+            <div className="kpi-col studio-panel rounded-[26px] p-4 sm:p-5">
+              <div className="text-[11px] font-mono tracking-wider text-zinc-400">BENCHMARK</div>
+              <div className="mt-1.5 font-display text-xl font-bold text-[#F5E1A4] sm:text-2xl">
                 <span className="kpi-count" data-target="12950">12,950</span> Index • 7,300mAh
               </div>
             </div>
-            <div className="kpi-col">
-              <div className="text-xs font-mono text-zinc-400">INDIA LEADERSHIP</div>
-              <div className="mt-1 font-display text-2xl font-bold text-[#E6C67D] sm:text-3xl">
+            <div className="kpi-col studio-panel rounded-[26px] p-4 sm:p-5">
+              <div className="text-[11px] font-mono tracking-wider text-zinc-400">INDIA LEADERSHIP</div>
+              <div className="mt-1.5 font-display text-xl font-bold text-[#E6C67D] sm:text-2xl">
                 Vivo <span className="kpi-count" data-target="24" data-suffix="%">24%</span> • Apple{' '}
                 <span className="kpi-count" data-target="28" data-suffix="%">28%</span>
               </div>
@@ -839,10 +839,11 @@ export function App() {
         <span className="hidden sm:inline">TOP</span>
       </button>
 
-      <footer className="relative z-10 border-t border-[#E6C67D]/20 pb-20 pt-10 text-center text-xs text-zinc-400 sm:py-10">
-        <div className="lux-footer-line luxury-hairline mx-auto mb-8 max-w-5xl origin-center" />
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
-          <div className="footer-kinetic-spread flex items-center gap-3 font-mono">
+      {/* Floating Spatial Footer Window */}
+      <footer className="relative z-10 mx-auto mb-16 max-w-7xl px-4 sm:mb-10 sm:px-6 lg:px-10">
+        <div className="lux-footer-line luxury-hairline mx-auto mb-5 max-w-5xl origin-center" />
+        <div className="liquid-glass-pane flex flex-col items-center justify-between gap-4 rounded-[28px] px-6 py-6 text-center text-xs text-zinc-300 sm:flex-row sm:text-left">
+          <div className="footer-kinetic-spread flex flex-wrap items-center justify-center gap-3 font-mono">
             <NikzLogo size="sm" />
             <span className="text-zinc-500">•</span>
             <span className="inline-flex items-center gap-1.5">
@@ -850,9 +851,12 @@ export function App() {
               MAISON NIKZ • WORLDWIDE LAUNCH: JAN 01, 2027
             </span>
           </div>
-          <div>
+          <div className="text-zinc-400">
             Verified Dataset Coverage: Jan 2024 – Nov 2026 (Counterpoint Research, IDC India, 91Mobiles)
           </div>
+        </div>
+        <div className="mt-3 flex justify-center">
+          <div className="spatial-grab-bar" />
         </div>
       </footer>
     </div>
