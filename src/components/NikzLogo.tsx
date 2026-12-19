@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface NikzLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'hero';
@@ -38,7 +38,8 @@ export const NikzLogo: React.FC<NikzLogoProps> = ({
       ? 'text-4xl tracking-[0.22em]'
       : 'text-5xl sm:text-6xl tracking-[0.24em]';
 
-  const uid = `nikz-${size}`;
+  const rawUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const uid = `nikz-${size}-${rawUid}`;
 
   return (
     <div

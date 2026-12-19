@@ -197,15 +197,15 @@ export function App() {
         },
       });
       heroTl
-        .to('.glass-pane-tl', { xPercent: -45, yPercent: -25, opacity: 0.25, ease: 'power1.out' }, 0)
-        .to('.glass-pane-tr', { xPercent: 45, yPercent: -25, opacity: 0.25, ease: 'power1.out' }, 0)
-        .to('.glass-pane-bl', { xPercent: -40, yPercent: 25, opacity: 0.25, ease: 'power1.out' }, 0)
-        .to('.glass-pane-br', { xPercent: 40, yPercent: 25, opacity: 0.25, ease: 'power1.out' }, 0)
-        .to('.glass-beam-top', { scaleX: 1.35, opacity: 0.9, ease: 'none' }, 0)
-        .to('.glass-beam-bot', { scaleX: 1.35, opacity: 0.9, ease: 'none' }, 0)
-        .to('.nikz-core-zoom', { y: -36, scale: 0.96, opacity: 0.6, ease: 'power1.out' }, 0)
-        .to('.lux-crest-float', { y: -18, scale: 1.04, ease: 'power1.out' }, 0)
-        .to('.nikz-brands-pop > button', { y: -10, stagger: 0.02, ease: 'power1.out' }, 0);
+        .to('.glass-pane-tl', { xPercent: -12, yPercent: -14, opacity: 0.12, ease: 'power1.out' }, 0)
+        .to('.glass-pane-tr', { xPercent: 12, yPercent: -14, opacity: 0.12, ease: 'power1.out' }, 0)
+        .to('.glass-pane-bl', { xPercent: -12, yPercent: 14, opacity: 0.12, ease: 'power1.out' }, 0)
+        .to('.glass-pane-br', { xPercent: 12, yPercent: 14, opacity: 0.12, ease: 'power1.out' }, 0)
+        .to('.glass-beam-top', { scaleX: 1.25, opacity: 0.85, ease: 'none' }, 0)
+        .to('.glass-beam-bot', { scaleX: 1.25, opacity: 0.85, ease: 'none' }, 0)
+        .to('.nikz-core-zoom', { y: -28, scale: 0.97, opacity: 0.72, ease: 'power1.out' }, 0)
+        .to('.lux-crest-float', { y: -12, scale: 1.03, ease: 'power1.out' }, 0)
+        .to('.nikz-brands-pop > button', { y: -6, stagger: 0.02, ease: 'power1.out' }, 0);
 
       // A07: 5-Brand 3D Stage Atmospheric Swell
       gsap.fromTo(
@@ -243,17 +243,17 @@ export function App() {
         }
       );
 
-      // A10: KPI Live Count-Up Ticker (subtle upward finish without dropping values to 0)
+      // A10: KPI Live Count-Up Ticker (fast crisp settle so figures never stall mid-tween)
       gsap.utils.toArray<HTMLElement>('.kpi-count').forEach((el) => {
         const targetVal = Number(el.dataset.target || '0');
         const prefix = el.dataset.prefix || '';
         const suffix = el.dataset.suffix || '';
-        const obj = { val: Math.round(targetVal * 0.88) };
+        const obj = { val: Math.round(targetVal * 0.92) };
         gsap.to(obj, {
           val: targetVal,
-          duration: 0.6,
+          duration: 0.35,
           ease: 'power2.out',
-          scrollTrigger: { trigger: '.kpi-strip', start: 'top 92%', once: true },
+          scrollTrigger: { trigger: '.kpi-strip', start: 'top 96%', once: true },
           onUpdate: () => {
             el.textContent = `${prefix}${Math.round(obj.val).toLocaleString('en-IN')}${suffix}`;
           },
@@ -495,7 +495,7 @@ export function App() {
       setSelectedPhoneId(phoneId);
       setDualMode(false);
     }
-    const studioEl = document.getElementById('studio-360');
+    const studioEl = document.getElementById('studio-360') ?? document.querySelector('.lux-studio-crown');
     studioEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 

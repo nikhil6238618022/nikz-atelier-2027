@@ -69,9 +69,9 @@ export const CustomerRecommenderSection: React.FC<CustomerRecommenderSectionProp
             } flex flex-col justify-between rounded-3xl p-5 transition hover:border-[#E6C67D]/45`}
           >
             <div>
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span className="text-[#E6C67D]">{cp.priorityMetric}</span>
-                <span className="rounded bg-white/10 px-2 py-0.5 text-zinc-200">
+              <div className="flex min-h-[42px] items-start justify-between gap-2 text-xs font-mono text-zinc-400">
+                <span className="leading-snug text-[#E6C67D]">{cp.priorityMetric}</span>
+                <span className="shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2 py-0.5 text-zinc-200">
                   {cp.targetBudgetInr}
                 </span>
               </div>

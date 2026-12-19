@@ -416,9 +416,9 @@ export const HeroScroll3DStage: React.FC<HeroScroll3DStageProps> = ({
                 <Sparkles className="h-3.5 w-3.5 text-[#E6C67D]" />
                 <span>{chapter.badge}</span>
               </div>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 <span className="titanium-text">{chapter.title}</span>
-              </h1>
+              </h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-200 sm:mt-4 sm:text-base">
                 {chapter.subtitle}
               </p>

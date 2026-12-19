@@ -9,6 +9,11 @@
     color: #f6f7fb;
   }
 
+  section[id],
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
   ::selection {
     background-color: rgba(230, 198, 125, 0.28);
     color: #fff7df;
@@ -32,18 +37,23 @@
 
 /* HAUTE-HOROLOGY & COUTURE LUXURY TYPOGRAPHY */
 .font-display {
-  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   letter-spacing: -0.015em;
   font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .font-atelier {
-  font-family: 'Cinzel', 'Cormorant Garamond', serif !important;
+  font-family: 'Cinzel', 'Cormorant Garamond', serif;
   letter-spacing: 0.18em;
 }
 
 .font-modern {
-  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Spatial UI Frosted Glass Windows & Specular Catchlights */
@@ -108,6 +118,8 @@
 }
 
 .titanium-text {
+  display: inline-block;
+  padding-bottom: 0.06em;
   background: linear-gradient(115deg, #fffdf7 0%, #f5e1a4 30%, #e6c67d 56%, #f8f5ee 82%, #d4af37 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;

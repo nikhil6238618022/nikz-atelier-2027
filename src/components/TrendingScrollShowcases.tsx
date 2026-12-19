@@ -367,16 +367,16 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
           <div className="font-display text-base text-zinc-100">Up to 7,300mAh Endurance</div>
         </div>
 
-        {/* Horizontal Engraved Spatial Horizon Laser Beams */}
-        <div className="glass-beam-top absolute left-0 right-0 top-[21%] h-px bg-gradient-to-r from-transparent via-[#93C5FD]/40 to-transparent" />
-        <div className="glass-beam-bot absolute bottom-[16%] left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#E6C67D]/40 to-transparent" />
+        {/* Horizontal Engraved Spatial Horizon Laser Beams (framed clear of satellite cards) */}
+        <div className="glass-beam-top absolute left-0 right-0 top-[8.5%] h-px bg-gradient-to-r from-transparent via-[#93C5FD]/40 to-transparent" />
+        <div className="glass-beam-bot absolute bottom-[3.5%] left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#E6C67D]/40 to-transparent" />
       </div>
 
       {/* Primary Spatial Computing Hero Window + Bottom Window Grab Handle */}
-      <div className="relative z-20 mx-4 flex flex-col items-center">
+      <div className="nikz-core-zoom relative z-20 mx-4 flex flex-col items-center">
         <div
           ref={stageTiltRef}
-          className="nikz-core-zoom liquid-glass-pane relative flex max-w-2xl flex-col items-center rounded-[34px] px-6 py-8 text-center transition-transform duration-150 ease-out sm:px-12 sm:py-10"
+          className="liquid-glass-pane relative flex w-full max-w-[740px] flex-col items-center rounded-[34px] px-5 py-8 text-center transition-transform duration-150 ease-out sm:px-10 sm:py-10"
         >
         <div className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E6C67D] to-transparent" />
         <div className="pointer-events-none absolute inset-x-16 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#F5E1A4]/60 to-transparent" />
@@ -411,22 +411,24 @@ export const NikzKineticSplitShutter: React.FC<NikzKineticSplitShutterProps> = (
           />
         </div>
 
-        <p className="mt-6 max-w-md font-display text-xl italic text-[#E7DFCE] sm:text-2xl">
+        <h1 className="mt-6 max-w-md font-display text-2xl italic leading-tight text-[#E7DFCE] sm:text-3xl">
           Five houses. <span className="font-semibold not-italic text-[#F5E1A4]">One 4K Atelier.</span>
-        </p>
+        </h1>
 
-        {/* All 5 Brand Crests in Equal-Priority Luxury Pills */}
-        <div className="nikz-brands-pop mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        {/* All 5 Brand Crests in a Single Balanced Row on Desktop, Clean Wrap on Mobile */}
+        <div className="nikz-brands-pop mt-6 flex flex-wrap items-center justify-center gap-2 sm:flex-nowrap sm:gap-2.5">
           {BRANDS.map(({ brand, leadModelId, accent }, idx) => (
             <button
               key={brand}
+              type="button"
               onMouseEnter={() => soundEngine.playHoverTick(idx)}
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 soundEngine.playBrandSelect(idx);
                 triggerChromaticFlare(false, 0.9);
                 onSelectBrandPhone?.(leadModelId);
               }}
-              className={`studio-pill flex h-[40px] min-w-[110px] items-center justify-center gap-2 rounded-full border-[#E6C67D]/25 px-4 text-zinc-100 transition hover:scale-105 hover:border-[#E6C67D]/70 hover:bg-[#E6C67D]/10 hover:text-white ${accent}`}
+              className={`studio-pill inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-[#E6C67D]/25 px-3.5 text-xs text-zinc-100 transition hover:scale-105 hover:border-[#E6C67D]/70 hover:bg-[#E6C67D]/10 hover:text-white ${accent}`}
               title={`Inspect ${brand} in 360° Studio`}
             >
               <BrandLogo

@@ -882,11 +882,11 @@ export const Studio360Viewer: React.FC<Studio360ViewerProps> = ({
             {dualMode ? (
               <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex justify-between gap-4">
                 <div className="studio-pill rounded-xl px-3.5 py-2">
-                  <div className="text-[10px] font-mono text-sky-400">LEFT UNIT • {primaryPhone.brand}</div>
+                  <div className="text-[10px] font-mono text-sky-400">PRIMARY UNIT • {primaryPhone.brand}</div>
                   <div className="text-sm font-semibold text-white">{primaryPhone.modelName}</div>
                 </div>
                 <div className="studio-pill rounded-xl px-3.5 py-2 text-right">
-                  <div className="text-[10px] font-mono text-amber-400">RIGHT UNIT • {comparePhone.brand}</div>
+                  <div className="text-[10px] font-mono text-amber-400">COMPARISON UNIT • {comparePhone.brand}</div>
                   <div className="text-sm font-semibold text-white">{comparePhone.modelName}</div>
                 </div>
               </div>

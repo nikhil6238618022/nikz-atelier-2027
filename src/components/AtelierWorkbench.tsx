@@ -316,7 +316,7 @@ export const AtelierWorkbench: React.FC<AtelierWorkbenchProps> = ({
               </span>
             )}
           </div>
-          <h2 className="scroll-clip-title mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h2 className="scroll-clip-title mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
             <span className="titanium-text">Private Concierge</span>
           </h2>
           <p className="mt-2 max-w-xl text-sm sm:text-base text-[#D6D0C4]">
